@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which platform? Seoul subway</title>
+<meta name="claude:search" content="A phone page for visitors on the Seoul subway: it opens on a full-screen language choice, then one screen to pick where you are, one to pick where you want to go, then the guide; and it tells you which direction to take, then shows a zoomed route-map strip with a red arrow from your station to the next one and the Korean station name to match against the signs and screen doors, with a small pronunciation guide. Works in English, Japanese, Chinese and Korean. Looks like subway signage, with line colours and big Hangul.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f7,#0e1116);--card:light-dark(#fff,#181c24);--ink:light-dark(#14171c,#eef0f3);--mute:light-dark(#5d6470,#9aa3b0);--line:light-dark(#dfe2e7,#2a303b);--sign:#1c2230;--signink:#fff;--accent:#ffcd00;--l1:#0052A4;--l9:#BDB092;--la:#0090D2;--lk:#77C4A3;--l2:#00A84D;--l3:#EF7C1C;--l4:#00A5DE;--l5:#996CAC;--l6:#CD7C2F;--l7:#747F00;--l8:#E6186C}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans KR","Hiragino Sans","PingFang SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+main{max-width:560px;margin:0 auto;padding:0 16px 48px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--sign);color:var(--signink)}
+header .in{max-width:560px;margin:0 auto;padding:18px 16px 22px}
+.top{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+h1{font-size:clamp(26px,7vw,34px);line-height:1.1;margin:0;font-weight:900}
+.langs{display:flex;gap:4px;flex-wrap:wrap}
+.langs button{background:transparent;border:1px solid #ffffff40;border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer;color:#fff;font-size:14px}
+.langs button[aria-pressed=true]{background:var(--accent);color:#14171c;border-color:var(--accent);font-weight:700}
+.sub{margin:8px 0 0;color:#c9d0db;font-size:15px;min-height:3em}
+.lines{display:flex;height:6px}.lines i{flex:1}
+</style>
+<style>
+#splash{position:fixed;inset:0;z-index:10;overscroll-behavior:contain;background:var(--sign);color:#fff;display:flex;flex-direction:column;justify-content:center;padding:24px;overflow:auto}
+#splash .in{max-width:480px;width:100%;margin:0 auto}
+#splash h2{font-size:clamp(22px,6vw,28px);line-height:1.35;margin:0 0 24px;font-weight:900}
+#splash h2 span{display:block}
+#splash button{display:flex;justify-content:space-between;align-items:center;width:100%;margin-bottom:12px;padding:18px 20px;min-height:68px;border-radius:16px;border:2px solid #ffffff30;background:#ffffff0d;color:#fff;font-size:22px;font-weight:700;cursor:pointer;text-align:start}
+#splash button:hover,#splash button:focus-visible{border-color:var(--accent)}
+#splash button small{font-size:14px;font-weight:400;color:#c9d0db}
+#splash .lines{position:absolute;left:0;right:0;bottom:0}
+</style>
+<div id="splash" role="dialog" aria-label="Language">
+  <div class="in">
+    <h2><span>Choose your language</span><span>言語を選んでください</span><span>请选择语言 · 請選擇語言</span><span>언어를 선택하세요</span></h2>
+    <button type="button" data-l="en">English <small>Which platform?</small></button>
+    <button type="button" data-l="ja">日本語 <small>どっちのホーム？</small></button>
+    <button type="button" data-l="zh">中文（简体） <small>去哪个站台？</small></button>
+    <button type="button" data-l="zht">中文（繁體） <small>該往哪個月台？</small></button>
+    <button type="button" data-l="ko">한국어 <small>어느 쪽 승강장?</small></button>
+  </div>
+  <div class="lines"><i style="background:var(--l1)"></i><i style="background:var(--l2)"></i><i style="background:var(--l3)"></i><i style="background:var(--l4)"></i><i style="background:var(--l5)"></i><i style="background:var(--l6)"></i><i style="background:var(--l7)"></i><i style="background:var(--l8)"></i></div>
+</div>
+<header>
+  <div class="in">
+    <div class="top">
+      <h1 id="t-title">Which platform?</h1>
+      <div class="langs" id="langs"></div>
+    </div>
+    <p class="sub" id="t-sub">Tell us where you're going. We'll show the Korean sign to look for.</p>
+  </div>
+  <div class="lines"><i style="background:var(--l1)"></i><i style="background:var(--l2)"></i><i style="background:var(--l3)"></i><i style="background:var(--l4)"></i><i style="background:var(--l5)"></i><i style="background:var(--l6)"></i><i style="background:var(--l7)"></i><i style="background:var(--l8)"></i></div>
+</header>
+
+<style>
+section{margin-top:20px}
+.lab{font-size:14px;color:var(--mute);margin:0 0 6px;font-weight:500}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:bottom;line-height:1.15}.frt{font-size:10px;color:var(--mute);white-space:nowrap}
+.chips button{line-height:1.2}
+.ask{font-size:clamp(22px,6vw,26px);line-height:1.25;font-weight:900;color:var(--ink);margin:4px 0 12px}
+.here{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;align-items:center;gap:12px}
+.here .nm{flex:1;min-width:0}
+.here .ko{white-space:nowrap}
+.here.stack{flex-wrap:wrap;row-gap:8px}.here.stack .nm{flex:1 1 calc(100% - 46px)}.here.stack #chg{margin-left:auto}
+.here .rdl{font-size:14px;color:var(--mute);line-height:1.3;white-space:nowrap}.here .rdl.wrap{white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
+.here .rdl:first-of-type{margin-top:2px}
+.ko{font-weight:900;font-size:28px;line-height:1.15;letter-spacing:-.01em}
+.rd{font-size:13px;color:var(--mute);margin-top:2px}
+.tr{font-size:14px;color:var(--mute)}
+.ghost{background:transparent;border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:44px;cursor:pointer}
+.dot{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;color:#fff;font-weight:700;font-size:14px;flex:none}
+.dots{display:flex;gap:4px}
+.search{position:relative}
+.search input{width:100%;font-size:18px;padding:14px 16px;border-radius:14px;border:2px solid var(--line);background:var(--card);min-height:56px}
+.search input:focus{border-color:var(--ink);outline:none}
+.sug{list-style:none;margin:6px 0 0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.sug:empty{display:none}
+.sug li button{display:flex;width:100%;text-align:start;gap:10px;align-items:center;background:none;border:0;border-top:1px solid var(--line);padding:10px 14px;min-height:52px;cursor:pointer}
+.sug li:first-child button{border-top:0}
+.sug .k{font-weight:700;font-size:18px}.sug .o{color:var(--mute);font-size:14px;flex:1}
+.q{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid var(--ink);background:var(--card);font-weight:900;font-size:20px;cursor:pointer;display:grid;place-items:center;line-height:1}
+.q[aria-expanded=true]{background:var(--ink);color:var(--bg)}
+.qin{position:absolute;inset-inline-end:8px;top:6px}
+.search input#qFrom{padding-inline-end:60px}
+.help{margin-top:10px;background:var(--card);border:2px solid var(--ink);border-radius:16px;padding:14px 16px}
+.help h3{margin:0 0 6px;font-size:18px}
+.help p{margin:0 0 10px;font-size:15px}
+.exits{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
+.exits button{width:52px;height:52px;border-radius:50%;border:0;background:#ffcd00;color:#14171c;font-weight:900;font-size:22px;cursor:pointer}
+.exits button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
+.endres{background:var(--sign);color:#fff;border-radius:12px;padding:12px 14px;margin-bottom:12px;font-size:15px}
+.endres b{font-size:22px;font-weight:900;display:block}
+.tip{font-size:14px;color:var(--mute);margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chips button{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;min-height:40px;cursor:pointer;font-size:15px}
+.chips b{font-weight:700;margin-inline-end:4px}
+</style>
+<main>
+  <section id="hereBox">
+    <p class="lab" id="t-here">You are here</p>
+    <div class="here" id="here"></div>
+    <div class="help" id="help" hidden></div>
+  </section>
+
+  <section id="pickBox" hidden>
+    <p class="lab ask" id="t-pick">Which station are you at now?</p>
+    <div class="search"><input id="qFrom" type="search" autocomplete="off" aria-label="Current station"><button type="button" class="q qin" id="qPick" aria-label="?">?</button><ul class="sug" id="sFrom"></ul></div>
+    <div class="help" id="help2" hidden></div>
+  </section>
+
+  <section id="toBox">
+    <p class="lab ask" id="t-to">Where do you want to go?</p>
+    <div class="search"><input id="qTo" type="search" autocomplete="off" aria-label="Destination"><ul class="sug" id="sTo"></ul></div>
+    <div class="chips" id="chips"></div>
+  </section>
+
+<style>
+.res{margin-top:24px}
+.back{margin-bottom:14px}
+.sum{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.sum h2{margin:0;font-size:22px;line-height:1.2}
+.sum span{color:var(--mute);font-size:15px}
+.leg{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-bottom:14px}
+.leghd .dot{box-shadow:0 0 0 2px #fff}
+.leghd{display:flex;align-items:center;gap:10px;padding:12px 16px;color:#fff;font-weight:700}
+.steps{list-style:none;margin:0;padding:4px 16px 16px;counter-reset:s}
+.steps>li{counter-increment:s;padding:14px 0 4px 40px;position:relative;border-top:1px solid var(--line)}
+.steps>li:first-child{border-top:0}
+.steps>li::before{content:counter(s);position:absolute;inset-inline-start:0;top:14px;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:14px}
+.say{margin:0 0 10px;font-size:15px}
+.sign{background:var(--sign);color:#fff;border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:12px}
+.sign .big{font-weight:900;font-size:clamp(26px,8vw,34px);line-height:1.15}
+.sign .sm{font-size:13px;color:#c9d0db}
+.sign .pre{font-size:14px;color:var(--accent);font-weight:700;display:block}
+.arrow{font-size:40px;font-weight:900;line-height:1;color:var(--accent)}
+.map{display:block;width:100%;max-width:420px;background:var(--card);border:2px solid var(--line);border-radius:12px}
+.map text{fill:var(--ink);font-family:inherit}.m-big{font-size:24px;font-weight:900}.m-mid{font-size:18px;font-weight:700}.m-sm{font-size:12px;fill:var(--mute)!important}.m-fade{opacity:.45}.m-tag{font-size:13px;font-weight:700}.m-red{fill:#e5262b!important}.m-x{font-size:15px;font-weight:900;fill:#14171c!important}.m-xn{font-size:11px;font-weight:700;fill:#fff!important}.m-gap{font-size:22px;font-weight:900}.m-side{font-size:36px;font-weight:900;fill:#e5262b!important}
+.psd{display:block;width:100%;max-width:420px}
+.psd text{font-family:inherit}.p-arw{font-size:26px;font-weight:900;fill:#14171c}.p-nx{font-weight:900;fill:#14171c}.p-cur{font-weight:900;fill:#3a3f46}.p-pv{font-weight:700;fill:#9aa0a8}.p-sm{fill:#5f6670}.p-fd{opacity:.6}.p-warn{font-size:9px;fill:#14171c}
+.ann{background:var(--sign);color:#fff;border-radius:12px;padding:12px 14px}.ann .pre{display:block;color:var(--accent);font-size:14px;font-weight:700;margin-bottom:4px}.an1{color:#fff;line-height:1.25}.an2{font-size:16px;font-weight:700;color:var(--accent);margin-top:4px}
+.annx{margin:8px 0 0;padding-inline-start:18px;font-size:14px;color:var(--mute)}
+.live{margin-top:10px;border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);color:var(--ink)}.livehd{font-size:14px;font-weight:700;color:var(--mute);margin-bottom:6px}.liverow{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:baseline;padding:6px 0;border-top:1px solid var(--line)}.liverow:first-of-type{border-top:0}.lw{font-size:20px;font-weight:800;min-width:4.2em}.lb{font-size:15px}.lv{grid-column:2;font-size:14px;font-weight:700}.liverow.good .lv{color:light-dark(#16803c,#4ade80)}.liverow.bad{opacity:1}.liverow.bad .lv{color:light-dark(#c62828,#ff6b6b)}.liverow.bad .lw,.liverow.bad .lb{text-decoration:line-through;color:var(--mute)}.liverow.mute{color:var(--mute);display:block}.tag{font-style:normal;font-size:12px;font-weight:700;background:var(--ink);color:var(--card);border-radius:4px;padding:1px 5px;margin-left:4px;text-decoration:none}.livesrc{font-size:11px;color:var(--mute);margin-top:6px}
+.geo{width:100%;min-height:48px;border-radius:12px;border:2px solid var(--accent);background:transparent;color:var(--ink);font-size:17px;font-weight:700;cursor:pointer}.geo:disabled{opacity:.6}.geoh{margin:12px 0 6px;font-weight:700}.geol{display:flex;flex-direction:column;gap:8px}.geoc{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--ink);cursor:pointer;min-height:52px}.geoc .gn{flex:1;min-width:0;font-size:17px;display:flex;flex-direction:column;align-items:flex-start;gap:2px}.geoc .go{font-size:13px;color:var(--mute);word-break:keep-all}.geoc .go:empty{display:none}.geoc .gd{font-size:14px;color:var(--mute);white-space:nowrap}
+.warn{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:light-dark(#fff6d6,#3a3214);font-size:14px}
+.big2{font-size:22px;font-weight:900}
+.note{font-size:13px;color:var(--mute);margin-top:28px;line-height:1.6}
+.note a{color:inherit}
+.credit{font-size:11px;color:var(--mute);opacity:.6;text-align:right;margin:10px 0 0}.credit a{color:inherit;text-decoration:none}
+.err{padding:14px 16px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+</style>
+  <div class="res" id="res" aria-live="polite"></div>
+
+  <p class="note" id="t-note"></p>
+  <p class="credit">Made by <a href="https://github.com/jojobara" target="_blank" rel="noopener">jojobara</a></p>
+</main>
+
+<script>
+const DATA = /*DATA*/null;
+// QR 위치별 좌/우 설정 (현장 확인 후 채우기). 예: 'seongsu-2-a': {left:'내선순환', right:'성수지선 하행'}
+// 해시 #qr-seongsu-2-a 로 열면 해당 방향에 ← / → 가 표시됨
+const POINTS = {};
+// 출구 → 역의 어느 쪽 끝인지 (서울교통공사 역이용안내도 2026.8 기준으로 확인한 역만)
+const EXITS = {
+  '2호선|성수': [{ex:[1,4], end:['뚝섬','용답']}, {ex:[2,3], end:['건대입구']}]
+};
+{
+const ST = DATA.st, ED = DATA.ed;
+const LC = {'9호선':'--l9','공항철도':'--la','경의중앙선':'--lk','1호선':'--l1','2호선':'--l2','3호선':'--l3','4호선':'--l4','5호선':'--l5','6호선':'--l6','7호선':'--l7','8호선':'--l8'};
+const TERM = {'광운대':['Kwangwoon Univ.','クァンウンデ','光云大','光雲大'],'소요산':['Soyosan','ソヨサン','逍遥山','逍遙山'],'인천':['Incheon','インチョン','仁川'],'신창':['Sinchang','シンチャン','新昌'],'대화':['Daehwa','テファ','大化'],'오이도':['Oido','オイド','乌耳岛','烏耳島'],'진접':['Jinjeop','チンジョプ','榛接'],'별내':['Byeollae','ピョルレ','别内','別內'],'석남':['Seongnam','ソンナム','石南']};
+const POPULAR = ['명동','홍대입구','서울','경복궁','동대문역사문화공원','성수','안국','잠실','강남','이태원','을지로입구','인천공항1터미널'];
+const T = {
+ en:{geoBtn:'Find stations near me',geoWait:'Finding your location…',geoNear:'Tap the station you are in:',geoDeny:'Location access is off. Type the station name above instead.',geoFail:'Couldn\'t get your location. Type the station name above instead.',geoNone:'No subway station nearby.',geoAcc:'Location can be rough underground. Make sure it\'s the right station.',liveLoop:'Circle Line',liveExpNo:'Don\'t take: express skips your stop',exp9:'Line 9 has Express trains (red “Express” sign) that skip your stop. Take a Local (“General”) train.',arexNo:'Take the all-stop train. The Express (direct) train only goes between Seoul Station and Incheon Airport and needs a separate ticket.',liveH:'Next trains on this platform (live)',liveMin:n=>`${n} min`,liveNow:'Arriving',livePrev:'1 stop away',liveBound:n=>`${n}-bound`,liveOk:'Take this train',liveNo:'Don\'t take: it doesn\'t reach your stop',liveExp:'Express',liveLast:'Last train',liveNone:'No live info right now',liveSrc:'Live data: Seoul Open Data Plaza',ann:'You will hear (in English)',annStop:n=>'',doorL:'Get ready to exit on the left side.',doorR:'Get ready to exit on the right side.',annXfer:l=>'',annNative:null,psdx:'At this station the arrow may be on the other side (→). Match the station name, not the side.',back:'Change destination',qtitle:'Not sure where you are?',qexit:'Which exit number did you come in through?',qend:(ex,e)=>`Exits ${ex} are at this end of the station:`,qendb:e=>`${e} side`,qother:(ex,e)=>`Exits ${ex} are at the other end (${e}).`,qtip:'Inside the station, find the wall map with the red mark 현위치 (You are here). The arrows labelled "… 방면" at each end show which way the trains go.',qnodata:'We don\'t have exit data for this station yet.',qpick:'Look for the big station name signs: they show the name in Korean and English. Type either one above.',xtag:'Transfer',xtrain:'Change trains',here2:'You are here',dest2:'Your stop',more:n=>`${n} more stops`,choose:'Choose your language',xsame:l=>`Change trains here (stay on ${lineName(l)})`,title:'Which platform?',sub:"Tell us where you're going. We'll show the Korean sign to look for.",here:'You are here',change:'Change',pick:'Which station are you at now?',to:'Where do you want to go?',ph:'Station name (any language)',popular:'Popular',
+  stops:n=>`${n} stop${n>1?'s':''}`,transfers:n=>n?`${n} transfer${n>1?'s':''}`:'no transfers',
+  board:(l)=>`Take ${lineName(l)}`,s1:'Near the gates or stairs, two route maps are posted on a pillar or wall, one for each direction. Go toward the map that matches the picture below:',s2:'On the platform, trains may stop on both sides. Look at the sign above the screen doors and board on the side where the arrow (←) points to this station:',
+  s3:n=>`Ride ${n} stop${n>1?'s':''}. Get off when you hear:`,xfer:l=>`Change here to ${lineName(l)}`,arrive:'You have arrived',next:'Next',
+  same:"That's the station you're at.",none:'No route found in the stations we cover.',branch:t=>`This line splits. Only take a train whose destination is ${t}.`,
+  toward:t=>`toward ${t}`,inner:'Inner circle (clockwise)',outer:'Outer circle (counter-clockwise)',loop:'Eungam loop',
+  note:'Covers Seoul lines 1–9, AREX (Airport Railroad) and the Gyeongui–Jungang Line. Station names from Seoul Metro and Korea National Railway open data; pronunciation is a guide only. Always double-check the train destination shown on the platform screen.'},
+ ja:{geoBtn:'現在地から駅を探す',geoWait:'現在地を確認中…',geoNear:'今いる駅をタップしてください：',geoDeny:'位置情報がオフです。上に駅名を入力してください。',geoFail:'現在地を取得できませんでした。上に駅名を入力してください。',geoNone:'近くに地下鉄の駅がありません。',geoAcc:'地下では位置がずれることがあります。駅が合っているか確認してください。',liveLoop:'環状運転',liveExpNo:'乗らないで：急行は止まりません',exp9:'9号線の急行（赤い「急行」表示）はこの駅に止まりません。「一般」電車に乗ってください。',arexNo:'各駅停車の一般列車に乗ってください。直通列車はソウル駅〜仁川空港のみで、別の切符が必要です。',liveH:'このホームの次の電車（リアルタイム）',liveMin:n=>`${n}分後`,liveNow:'まもなく到着',livePrev:'1つ前の駅',liveBound:n=>`${n}行き`,liveOk:'この電車に乗ってください',liveNo:'乗らないで：降りる駅に行きません',liveExp:'急行',liveLast:'終電',liveNone:'現在リアルタイム情報はありません',liveSrc:'データ：ソウル市オープンデータ広場',ann:'車内放送（英語）',annStop:n=>`「${n}に到着」という意味です。`,doorL:'左側のドアが開きます。',doorR:'右側のドアが開きます。',annXfer:l=>`${l}に乗り換えできます。`,annNative:null,psdx:'この駅では矢印が反対側（→）にある場合があります。向きではなく駅名で確認してください。',back:'行き先を変更',qtitle:'今どこにいるか分からない？',qexit:'何番出口から入りましたか？',qend:(ex,e)=>`${ex}番出口は駅のこちら側の端です：`,qendb:e=>`${e} 側`,qother:(ex,e)=>`${ex}番出口は反対側の端（${e}）です。`,qtip:'駅の中で、赤い「현위치（現在地）」の印がある案内図を探してください。両端の「… 방면」の矢印が電車の向かう方向です。',qnodata:'この駅の出口データはまだありません。',qpick:'大きな駅名標を探してください。韓国語と英語で書いてあります。どちらかを上に入力してください。',xtag:'乗り換え',xtrain:'電車を乗り換え',here2:'現在地',dest2:'降りる駅',more:n=>`あと${n}駅`,choose:'言語を選んでください',xsame:l=>`ここで電車を乗り換え（${lineName(l)}のまま）`,title:'どっちのホーム？',sub:'行き先を入れると、探すべき韓国語の表示を見せます。',here:'現在地',change:'変更',pick:'今いる駅は？',to:'どこへ行きますか？',ph:'駅名（何語でもOK）',popular:'人気',
+  stops:n=>`${n}駅`,transfers:n=>n?`乗り換え${n}回`:'乗り換えなし',
+  board:l=>`${lineName(l)}に乗る`,s1:'改札や階段の近くの柱や壁に、方向別の路線図が2枚貼ってあります。下の図と同じ路線図がある方へ進んでください：',s2:'ホームの両側に電車が来ることがあります。ホームドアの上の表示を見て、矢印（←）がこの駅を指している側で乗ってください：',
+  s3:n=>`${n}駅乗って、このアナウンスで降ります：`,xfer:l=>`ここで${lineName(l)}に乗り換え`,arrive:'到着',next:'次の駅',
+  same:'今いる駅と同じです。',none:'対応している駅の中でルートが見つかりません。',branch:t=>`この路線は途中で分かれます。行き先が「${t}」の電車だけに乗ってください。`,
+  toward:t=>`${t}方面`,inner:'内回り（時計回り）',outer:'外回り（反時計回り）',loop:'ウンアム循環',
+  note:'1〜9号線・空港鉄道・京義中央線に対応。駅名はソウル交通公社・国家鉄道公団の公開データより。読み方は目安です。ホームの行き先表示も必ず確認してください。'},
+ zh:{geoBtn:'用我的位置查找车站',geoWait:'正在获取位置…',geoNear:'请点选你所在的车站：',geoDeny:'定位权限已关闭。请在上方输入站名。',geoFail:'无法获取你的位置。请在上方输入站名。',geoNone:'附近没有地铁站。',geoAcc:'在地下定位可能不准，请确认车站是否正确。',liveLoop:'环线',liveExpNo:'别上：急行不停你的站',exp9:'9号线急行列车（红色“急行”标示）不停这一站。请乘坐“一般”列车。',arexNo:'请乘坐站站停的普通列车。直达列车只往返首尔站和仁川机场，需另购车票。',liveH:'本站台下一班车（实时）',liveMin:n=>`${n}分钟后`,liveNow:'即将进站',livePrev:'在前一站',liveBound:n=>`开往${n}`,liveOk:'请乘坐这班车',liveNo:'别上：这班车不到你的站',liveExp:'急行',liveLast:'末班车',liveNone:'暂无实时信息',liveSrc:'数据来源：首尔市开放数据广场',ann:'列车广播（英语）',annStop:n=>`意思是「本站是${n}」。`,doorL:'左侧车门打开。',doorR:'右侧车门打开。',annXfer:l=>`可在此换乘${l}。`,annNative:n=>`部分主要车站还有中文广播：「前方到站是 ${n}站」（站名按韩语发音）。`,psdx:'本站的箭头也可能在另一侧（→）。请以站名判断，不要只看方向。',back:'更改目的地',qtitle:'不确定自己在哪里？',qexit:'你是从几号出口进来的？',qend:(ex,e)=>`${ex}号出口在车站的这一端：`,qendb:e=>`${e} 一侧`,qother:(ex,e)=>`${ex}号出口在另一端（${e}）。`,qtip:'在站内找带红色"현위치（当前位置）"标记的墙上地图。两端标着"… 방면"的箭头就是列车的方向。',qnodata:'暂时还没有这个站的出口数据。',qpick:'找大的站名牌，上面有韩文和英文站名。在上面输入任意一个即可。',xtag:'换乘',xtrain:'换车',here2:'当前位置',dest2:'下车站',more:n=>`还有${n}站`,choose:'请选择语言',xsame:l=>`在此换车（继续乘坐${lineName(l)}）`,title:'去哪个站台？',sub:'输入目的地，我们会告诉你要找的韩文标识。',here:'你在这里',change:'更改',pick:'你现在在哪个站？',to:'你要去哪里？',ph:'站名（任意语言）',popular:'热门',
+  stops:n=>`${n}站`,transfers:n=>n?`换乘${n}次`:'无需换乘',
+  board:l=>`乘坐${lineName(l)}`,s1:'在闸机或楼梯附近的柱子、墙上贴着两张方向不同的线路图。请往贴着和下图一样的线路图的那一侧走：',s2:'站台两侧都可能有列车。请看屏蔽门上方的站名牌，在箭头（←）指向这一站的一侧上车：',
+  s3:n=>`再坐${n}站，听到以下广播时下车：`,xfer:l=>`在此换乘${lineName(l)}`,arrive:'到达',next:'下一站',
+  same:'这就是你现在所在的站。',none:'在支持的车站中找不到路线。',branch:t=>`本线路中途分岔。只乘坐终点为"${t}"的列车。`,
+  toward:t=>`往${t}方向`,inner:'内环（顺时针）',outer:'外环（逆时针）',loop:'鹰岩循环',
+  note:'支持1–9号线、机场铁路和京义中央线。站名来自首尔交通公社与国家铁道公团公开数据，读音仅供参考。请务必确认站台显示的列车终点。'},
+ zht:{geoBtn:'用我的位置尋找車站',geoWait:'正在取得位置…',geoNear:'請點選你所在的車站：',geoDeny:'定位權限已關閉。請在上方輸入站名。',geoFail:'無法取得你的位置。請在上方輸入站名。',geoNone:'附近沒有地鐵站。',geoAcc:'在地下定位可能不準，請確認車站是否正確。',liveLoop:'環狀線',liveExpNo:'別上：急行不停你的站',exp9:'9號線急行列車（紅色「急行」標示）不停這一站。請搭乘「一般」列車。',arexNo:'請搭乘每站停靠的普通列車。直達列車只往返首爾站和仁川機場，需另購車票。',liveH:'本月台下一班車（即時）',liveMin:n=>`${n}分鐘後`,liveNow:'即將進站',livePrev:'在前一站',liveBound:n=>`開往${n}`,liveOk:'請搭乘這班車',liveNo:'別上：這班車不到你的站',liveExp:'急行',liveLast:'末班車',liveNone:'暫無即時資訊',liveSrc:'資料來源：首爾市開放資料廣場',ann:'車內廣播（英語）',annStop:n=>`意思是「本站是${n}」。`,doorL:'左側車門開啟。',doorR:'右側車門開啟。',annXfer:l=>`可在此轉乘${l}。`,annNative:n=>`部分主要車站還有中文廣播：「前方到站是 ${n}站」（站名按韓語發音）。`,psdx:'本站的箭頭也可能在另一側（→）。請以站名為準，而不是方向。',back:'更改目的地',qtitle:'不確定自己在哪裡嗎？',qexit:'你是從幾號出口進來的？',qend:(ex,e)=>`${ex}號出口在車站的這一端：`,qendb:e=>`${e} 這一側`,qother:(ex,e)=>`${ex}號出口在另一端（${e}）。`,qtip:'在站內找標有紅色「현위치（目前位置）」的牆上地圖。兩端標著「… 방면」的箭頭就是列車行駛的方向。',qnodata:'目前還沒有這個車站的出口資料。',qpick:'請找大的站名牌，上面有韓文和英文站名。在上方輸入其中一個即可。',xtag:'轉乘',xtrain:'換車',here2:'目前位置',dest2:'下車站',more:n=>`還有${n}站`,choose:'請選擇語言',xsame:l=>`在此換車（仍是${lineName(l)}）`,title:'該往哪個月台？',sub:'輸入目的地，我們會告訴你要找的韓文標示。',here:'你在這裡',change:'更改',pick:'你現在在哪一站？',to:'你要去哪裡？',ph:'站名（任何語言皆可）',popular:'熱門',
+  stops:n=>`${n}站`,transfers:n=>n?`轉乘${n}次`:'不需轉乘',
+  board:l=>`搭乘${lineName(l)}`,s1:'在閘門或樓梯附近的柱子、牆上，貼有兩張不同方向的路線圖。請往貼著和下圖一樣的路線圖的那一側走：',s2:'月台兩側都可能有列車。請看月台門上方的站名牌，在箭頭（←）指向這一站的那一側上車：',
+  s3:n=>`搭${n}站，聽到這個廣播時下車：`,xfer:l=>`在此轉乘${lineName(l)}`,arrive:'抵達',next:'下一站',
+  same:'這就是你目前所在的車站。',none:'在支援的車站中找不到路線。',branch:t=>`本路線中途分岔。請只搭乘終點為「${t}」的列車。`,
+  toward:t=>`往${t}方向`,inner:'內環（順時針）',outer:'外環（逆時針）',loop:'鷹岩循環',
+  note:'支援1–9號線、機場鐵路和京義中央線。站名取自首爾交通公社與國家鐵道公團公開資料，讀音僅供參考。請務必確認月台顯示的列車終點。'},
+ ko:{geoBtn:'내 위치로 역 찾기',geoWait:'위치 확인 중…',geoNear:'지금 있는 역을 누르세요:',geoDeny:'위치 권한이 꺼져 있어요. 위에 역 이름을 입력하세요.',geoFail:'위치를 가져오지 못했어요. 위에 역 이름을 입력하세요.',geoNone:'근처에 지하철역이 없어요.',geoAcc:'지하에서는 위치가 조금 틀릴 수 있어요. 맞는 역인지 확인하세요.',liveLoop:'순환',liveExpNo:'타지 마세요: 급행은 이 역에 안 서요',exp9:'9호선 급행(빨간 「급행」 표시)은 이 역에 안 서요. 「일반」 열차를 타세요.',arexNo:'일반열차를 타세요. 직통열차는 서울역↔인천공항만 다니고 승차권을 따로 사야 해요.',liveH:'이 승강장 다음 열차 (실시간)',liveMin:n=>`${n}분 후`,liveNow:'곧 도착',livePrev:'전역',liveBound:n=>`${n}행`,liveOk:'이 열차 타세요',liveNo:'타지 마세요: 내릴 역에 안 가요',liveExp:'급행',liveLast:'막차',liveNone:'지금은 실시간 정보가 없어요',liveSrc:'자료: 서울 열린데이터광장',ann:'안내방송',annStop:n=>'',doorL:'',doorR:'',annXfer:l=>'',annNative:null,psdx:'이 역은 화살표가 반대쪽(→)에 있을 수도 있어요. 방향보다 역 이름으로 확인하세요.',back:'목적지 바꾸기',qtitle:'지금 어디인지 모르겠나요?',qexit:'몇 번 출구로 들어오셨나요?',qend:(ex,e)=>`${ex}번 출구는 역의 이쪽 끝이에요:`,qendb:e=>`${e} 쪽`,qother:(ex,e)=>`${ex}번 출구는 반대쪽 끝(${e})이에요.`,qtip:'역 안에서 빨간 "현위치" 표시가 있는 안내도를 찾으세요. 양쪽 끝의 "… 방면" 화살표가 열차가 가는 방향이에요.',qnodata:'이 역은 아직 출구 정보가 없어요.',qpick:'큰 역명판을 찾아보세요. 한글과 영어로 역 이름이 쓰여 있어요. 둘 중 하나를 위에 입력하면 돼요.',xtag:'환승',xtrain:'열차 갈아타기',here2:'현재 위치',dest2:'내릴 역',more:n=>`${n}개 역 더`,choose:'언어를 선택하세요',xsame:l=>`여기서 열차를 갈아타세요 (${lineName(l)} 그대로)`,title:'어느 쪽 승강장?',sub:'가려는 역을 입력하면, 찾아야 할 표지를 보여드려요.',here:'현재 위치',change:'변경',pick:'지금 어느 역에 있나요?',to:'어디로 가세요?',ph:'역 이름 (어떤 언어든)',popular:'인기',
+  stops:n=>`${n}개 역`,transfers:n=>n?`환승 ${n}회`:'환승 없음',
+  board:l=>`${lineName(l)} 타기`,s1:'개찰구나 계단 근처 기둥·벽에 방향별 노선도가 두 개 붙어 있어요. 아래 그림과 같은 노선도가 붙은 쪽으로 가세요:',s2:'승강장 양쪽에 열차가 설 수 있어요. 스크린도어 위 역명판에서 화살표(←)가 이 역을 가리키는 쪽에서 타세요:',
+  s3:n=>`${n}개 역을 가서, 이 안내방송이 나오면 내리세요:`,xfer:l=>`여기서 ${lineKoRo(l)} 환승`,arrive:'도착',next:'다음역',
+  same:'지금 계신 역이에요.',none:'지원하는 역 안에서 경로를 찾지 못했어요.',branch:t=>`이 노선은 중간에 갈라져요. 행선지가 ${t}인 열차만 타세요.`,
+  toward:t=>`${t} 방면`,inner:'내선순환(시계방향)',outer:'외선순환(반시계방향)',loop:'응암순환',
+  note:'1~9호선·공항철도·경의중앙선 지원. 역명은 서울교통공사·국가철도공단 공공데이터 기준이며 읽는 법은 참고용이에요. 승강장의 열차 행선지도 꼭 확인하세요.'}
+};
+const LN = {en:n=>`Line ${n}`,ja:n=>`${n}号線`,zh:n=>`${n}号线`,zht:n=>`${n}號線`,ko:n=>`${n}호선`};
+let lang = (()=>{try{const s=localStorage.getItem('wtk-lang');if(s&&T[s])return s}catch(e){}const L=(navigator.language||'en').toLowerCase(),n=/^zh-(tw|hk|mo|hant)/.test(L)?'zht':L.slice(0,2);return T[n]?n:'en'})();
+const t = k => T[lang][k];
+const LNX = {'공항철도':{en:'Airport Railroad (AREX)',ja:'空港鉄道',zh:'机场铁路',zht:'機場鐵路',ko:'공항철도'},'경의중앙선':{en:'Gyeongui–Jungang Line',ja:'京義・中央線',zh:'京义中央线',zht:'京義中央線',ko:'경의중앙선'}};
+const LCODE = {'공항철도':'A','경의중앙선':'K'};                 // 노선 동그라미·QR 주소용 기호
+const LEFT = new Set(['1호선','경의중앙선','공항철도']);          // 좌측통행 노선
+function lineName(l){return LNX[l] ? LNX[l][lang] : LN[lang](parseInt(l))}
+function lineMark(l){return LCODE[l] || String(parseInt(l))}
+function lineKoRo(l){const n=lineName(l); const c=n.charCodeAt(n.length-1)-0xAC00; return n+((c>=0&&c%28&&c%28!==8)?'으로':'로')}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function nm(k){const s=ST[k];if(s)return lang==='en'?s.en:lang==='ja'?(s.jn||s.ja||s.rd):lang==='zh'?s.zh:lang==='zht'?(s.zt||s.zh):s.ko;const x=TERM[k];return x?(lang==='en'?x[0]:lang==='ja'?x[1]:lang==='zh'?x[2]:lang==='zht'?(x[3]||x[2]):k):k}
+function rd(k){const s=ST[k];if(s)return lang==='ja'?(s.ja||s.rd):s.rd;const x=TERM[k];return x?(lang==='ja'?x[1]:x[0]):''}
+function labParts(k){const a=(lang==='zh'||lang==='zht'||lang==='ja')?[nm(k),rd(k)]:[rd(k),lang==='ko'?'':nm(k)];return a.filter((x,i)=>x&&a.indexOf(x)===i)}
+function fitOne(el,min){if(!el)return;el.style.fontSize='';let s=parseFloat(getComputedStyle(el).fontSize);while(el.scrollWidth>el.clientWidth&&s>min){s-=1;el.style.fontSize=s+'px'}}
+function lab(k){const a=(lang==='zh'||lang==='zht'||lang==='ja')?[nm(k),rd(k)]:[rd(k),lang==='ko'?'':nm(k)];return a.filter((x,i)=>x&&a.indexOf(x)===i).join(' · ')}
+function jaRuby(k){const n=nm(k),r=rd(k);return n===r?esc(n):`<span class="fr"><span class="frt">${esc(r)}</span><span>${esc(n)}</span></span>`}
+function other(k){return lang==='ko'?esc(ST[k].en):lang==='ja'?jaRuby(k):esc(nm(k))}
+function sub(k){return (lang==='zh'||lang==='zht')?nm(k):lang==='ja'?(nm(k)===rd(k)?rd(k):nm(k)+'  '+rd(k)):rd(k)}
+function ko(k){return k==='서울'?'서울역':(ST[k]&&ST[k].ko)||k}
+function dot(l){return `<span class="dot" style="background:var(${LC[l]})">${lineMark(l)}</span>`}
+
+// ---- graph ----
+const BRANCHY = new Set(['5호선','경의중앙선']);
+const MERGE = {'경의중앙선':[['하행(용문)','하행(서울역)']],'5호선':[['하행','하행(하남)'],['하행','하행(마천)']],'6호선':[['응암순환','하행'],['상행','응암순환']]};
+const adj = {};
+for (const [l, es] of Object.entries(ED)) for (const [a,b,dir,tow] of es) (adj[l+'|'+a] ||= []).push({to:l+'|'+b, l, a, b, dir, tow, w:2});
+for (const [k, s] of Object.entries(ST)) if (s.l.length > 1) for (const x of s.l) for (const y of s.l) if (x!==y) (adj[x+'|'+k] ||= []).push({to:y+'|'+k, xfer:true, w:10});
+function route(from, fromLine, to){
+  const dist = {}, prev = {}, Q = [];
+  for (const l of (fromLine ? [fromLine] : ST[from].l)) { const n=l+'|'+from; dist[n]=0; Q.push(n); }
+  while (Q.length){
+    Q.sort((a,b)=>dist[a]-dist[b]); const u = Q.shift();
+    if (u.endsWith('|'+to)) { const p=[]; let c=u; while(prev[c]){p.unshift(prev[c]);c=prev[c].from} return p; }
+    for (const e of adj[u]||[]){ const d=dist[u]+e.w; if(!(e.to in dist)||d<dist[e.to]){dist[e.to]=d;prev[e.to]={...e,from:u};if(!Q.includes(e.to))Q.push(e.to)} }
+  }
+  return null;
+}
+function legs(path){
+  const out=[];
+  for (const e of path){
+    if (e.xfer) { out.push({xfer:true}); continue; }
+    const L = out[out.length-1];
+    const merge = L && !L.xfer && L.l===e.l && (L.dir===e.dir || (MERGE[e.l]||[]).some(([x,y])=>x===L.dir0&&y===e.dir||x===L.dir&&y===e.dir));
+    if (merge){ L.to=e.b; L.n++; L.sts.push(e.b); if(L.dir!==e.dir){ if(BRANCHY.has(e.l)) L.branch=e.tow; L.dir=e.dir} }
+    else out.push({l:e.l, from:e.a, next:e.b, to:e.b, dir:e.dir, dir0:e.dir, tow:e.tow, n:1, sts:[e.a,e.b]});
+  }
+  return out.filter(x=>!x.xfer);
+}
+
+// ---- 실시간 도착 (Cloudflare Pages 함수 /api/arrivals 를 통해서만; 아티팩트·파일 미리보기에선 꺼짐) ----
+const LIVE_API = (/^https?:$/.test(location.protocol) && !/claude|anthropic/.test(location.hostname)) ? '/api/arrivals' : null;
+const API_NAME = {'공릉':'공릉(서울산업대입구)','천호':'천호(풍납토성)','몽촌토성':'몽촌토성(평화의문)','남한산성입구':'남한산성입구(성남법원, 검찰청)','응암':'응암순환(상선)','대모산입구':'대모산'};
+const LINE_ID = {'1009':'9호선','1063':'경의중앙선','1065':'공항철도','1001':'1호선','1002':'2호선','1003':'3호선','1004':'4호선','1005':'5호선','1006':'6호선','1007':'7호선','1008':'8호선'};
+const bare = s => (s||'').replace(/\(.*?\)/g,'').replace(/역$/,'').trim();
+const stKey = n => { n = bare(n); if (ST[n]) return n; const k = Object.keys(ST).find(k => bare(k)===n || bare(API_NAME[k])===n); return k || null; };
+const EXP = {'9호선':['김포공항','마곡나루','가양','염창','당산','여의도','노량진','동작','고속터미널','신논현','선정릉','봉은사','종합운동장','석촌','올림픽공원','중앙보훈병원'],
+             '공항철도':['서울','인천공항1터미널','인천공항2터미널']};   // 9호선 급행 / 공항철도 직통 정차역
+let liveLeg = null, liveData = null, liveAt = 0, liveTimer = null;
+// 같은 노선에서 next 방향으로 따라가며 target 까지 가는 경로(없으면 null). 5호선 분기 포함.
+function lineWalk(l, start, next, target){
+  const stack = [[next, start, [start, next]]];
+  while (stack.length){
+    const [cur, prv, path] = stack.pop();
+    if (cur === target) return path;
+    if (path.length > 70) continue;
+    for (const e of adj[l+'|'+cur]||[]) if (!e.xfer && e.b !== prv && !path.slice(1).includes(e.b)) stack.push([e.b, cur, [...path, e.b]]);
+  }
+  return null;
+}
+async function liveLoad(){
+  const box = document.getElementById('live');
+  if (!box || !LIVE_API || !liveLeg) return;
+  const st = API_NAME[liveLeg.from] || liveLeg.from;
+  if (!liveData || liveData.st !== st || Date.now() - liveAt > 60000){
+    try { const r = await fetch(`${LIVE_API}?st=${encodeURIComponent(st)}`); liveData = await r.json(); liveAt = Date.now(); }
+    catch(e){ liveData = null; }
+  }
+  liveDraw();
+  clearInterval(liveTimer);
+  liveTimer = setInterval(() => { if (view!=='guide') return clearInterval(liveTimer); if (Date.now()-liveAt > 60000) liveLoad(); else liveDraw(); }, 10000);
+}
+function liveDraw(){
+  const box = document.getElementById('live'), g = liveLeg;
+  if (!box || !g) return;
+  if (!liveData || !liveData.list){ box.hidden = true; return; }
+  const nextName = bare(g.next);
+  const mine = liveData.list.filter(a => LINE_ID[a.id] === g.l && (bare((a.nm.split('-')[1]||'').replace(/방면\s*$/,'')) === nextName || bare(API_NAME[g.next]) === bare((a.nm.split('-')[1]||'').replace(/방면\s*$/,''))));
+  let h = `<div class="livehd">${esc(t('liveH'))}</div>`;
+  if (!mine.length) h += `<div class="liverow mute">${esc(t('liveNone'))}</div>`;
+  for (const a of mine.slice(0,2)){
+    const gen = a.t ? Date.parse(a.t.replace(' ','T')+'+09:00') : NaN;
+    const lag = isNaN(gen) ? 0 : Math.min(120, Math.max(0, (Date.now()-gen)/1000));
+    const sec = a.sec > 0 ? a.sec - lag : -1;
+    const when = sec > 60 ? t('liveMin')(Math.round(sec/60)) : (['0','1'].includes(a.cd) || (sec >= 0 && sec <= 60)) ? t('liveNow') : ['3','4','5'].includes(a.cd) ? t('livePrev') : (a.msg ? '' : '');
+    const endK = stKey(a.end);
+    const reach = endK ? lineWalk(g.l, g.from, g.next, endK) : null;
+    // 2호선 순환열차는 API에서 행선지가 '성수'로 나옴(순환 기점) → 계속 도는 열차로 취급
+    const loop = g.l === '2호선' && endK === '성수';
+    let ok = !endK ? null : loop || !!(reach && reach.includes(g.to)) || endK === g.to;
+    const fast = /급행|직통/.test(a.ty||'');
+    if (fast && EXP[g.l] && !EXP[g.l].includes(g.to)) ok = false;
+    const endName = loop ? t('liveLoop') : endK ? nm(endK) : a.end;
+    const tags = [fast ? t('liveExp') : '', a.last ? t('liveLast') : ''].filter(Boolean);
+    h += `<div class="liverow ${ok===false?'bad':ok?'good':''}"><span class="lw">${esc(when || a.msg || '')}</span><span class="lb">${esc(loop ? endName : t('liveBound')(endName))}${tags.map(x=>` <i class="tag">${esc(x)}</i>`).join('')}</span><span class="lv">${ok===null?'':ok?'✓ '+esc(t('liveOk')):'✕ '+esc(fast && EXP[g.l] && !EXP[g.l].includes(g.to) ? t('liveExpNo') : t('liveNo'))}</span></div>`;
+  }
+  h += `<div class="livesrc">${esc(t('liveSrc'))}</div>`;
+  box.innerHTML = h; box.hidden = false;
+}
+
+// ---- toward label: Korean sign text + gloss ----
+function towardKo(tow){return tow.replace(/\(.*?\)/g,'').replace('응암순환 → 신내 방면','응암순환').trim()}
+function towardGloss(tow){
+  if (tow.startsWith('내선')) return t('inner');
+  if (tow.startsWith('외선')) return t('outer');
+  if (tow.startsWith('응암순환')) return t('loop');
+  const m = tow.replace(/\(.*?\)/g,'').match(/^(.*?)\s*방면/);
+  return m ? t('toward')(m[1].split('·').map(nm).join(' · ')) : tow;
+}
+
+// ---- state ----
+let from=null, fromLine=null, point=null, dest=null, view='from';
+function parseHash(){
+  // QR 전용 주소: #qr-역id-호선(-위치). 읽은 뒤 주소에서 지워서, 공유 링크에 현재 역이 남지 않게 함
+  const h = decodeURIComponent((location.hash||'').slice(1));
+  const m = /^qr-/.test(h) ? h.slice(3).match(/^([a-z0-9]+)(?:-(\d|a|k))?(?:-([a-z0-9]+))?$/) : null;
+  if (location.hash) { try{history.replaceState(null,'',location.pathname+location.search)}catch(x){} }
+  if (!m) return;
+  from=fromLine=point=null;
+  if (m){ const k = Object.keys(ST).find(k=>ST[k].id===m[1] && ST[k].l.length); if(k){from=k; const ln = m[2]==='a'?'공항철도':m[2]==='k'?'경의중앙선':m[2]+'호선'; if(m[2]&&ST[k].l.includes(ln))fromLine=ln; point=m[3]?`${m[1]}-${m[2]}-${m[3]}`:null} }
+}
+
+// ---- search ----
+const keyOf = s => s.toLowerCase().replace(/[\s·.'()-]/g,'');
+const IDX = Object.entries(ST).filter(([k,s])=>s.l.length).map(([k,s])=>({k, hay:[s.ko,ko(k),s.en,s.ja,s.jn||'',s.zh,s.zt||'',s.rd].map(keyOf)}));
+function find(q){ q=keyOf(q); if(!q) return []; const a=[],b=[]; for(const x of IDX){ if(x.hay.some(h=>h.startsWith(q)))a.push(x.k); else if(x.hay.some(h=>h.includes(q)))b.push(x.k)} return a.concat(b).slice(0,6); }
+function sugHTML(list){return list.map(k=>`<li><button type="button" data-k="${esc(k)}"><span class="k">${esc(ko(k))}</span><span class="o">${other(k)}</span><span class="dots">${ST[k].l.map(dot).join('')}</span></button></li>`).join('')}
+function bindSearch(inp, ul, pick){
+  inp.addEventListener('input',()=>{ul.innerHTML=sugHTML(find(inp.value))});
+  ul.addEventListener('click',e=>{const b=e.target.closest('button');if(b){pick(b.dataset.k);inp.value='';ul.innerHTML=''}});
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){const b=ul.querySelector('button');if(b){e.preventDefault();b.click()}}});
+}
+
+// ---- render ----
+function render(){
+  document.documentElement.lang = lang==='zh'?'zh-Hans':lang==='zht'?'zh-Hant':lang;
+  for (const id of ['title','sub','here','pick','to']) document.getElementById('t-'+id).textContent=t(id);
+  document.getElementById('t-note').textContent=t('note');
+  document.getElementById('qTo').placeholder=t('ph'); document.getElementById('qFrom').placeholder=t('ph');
+  document.getElementById('langs').innerHTML=[['en','EN'],['ja','日本語'],['zh','简体'],['zht','繁體'],['ko','한국어']].map(([c,l])=>`<button type="button" data-l="${c}" aria-pressed="${c===lang}">${l}</button>`).join('');
+  if (!from) view='from'; else if (view==='from') view='to';
+  if (view==='guide' && !dest) view='to';
+  document.getElementById('pickBox').hidden = view!=='from';
+  document.getElementById('hereBox').hidden = view!=='to';
+  document.getElementById('toBox').hidden = view!=='to';
+  document.getElementById('res').hidden = view!=='guide';
+  document.getElementById('t-note').hidden = view!=='guide';
+  if (from) document.getElementById('here').innerHTML=`<span class="dots">${(fromLine?[fromLine]:ST[from].l).map(dot).join('')}</span><div class="nm"><div class="ko" id="hereKo">${esc(ko(from))}</div>${labParts(from).map(x=>`<div class="rdl">${esc(x)}</div>`).join('')}</div><button type="button" class="ghost" id="chg">${esc(t('change'))}</button><button type="button" class="q" id="qHere" aria-expanded="${helpOpen}" aria-label="${esc(t('qtitle'))}">?</button>`;if(from){const h=document.getElementById('here'),k=document.getElementById('hereKo');h.classList.remove('stack');fitOne(k,22);if(k.scrollWidth>k.clientWidth){h.classList.add('stack');fitOne(k,16)}}document.querySelectorAll('#here .rdl').forEach(e=>{fitOne(e,11);if(e.scrollWidth>e.clientWidth)e.classList.add('wrap')});
+  renderHelp();
+  document.getElementById('chips').innerHTML=`<span class="lab" style="width:100%;margin:0">${esc(t('popular'))}</span>`+POPULAR.filter(k=>k!==from).map(k=>`<button type="button" data-k="${esc(k)}"><b>${esc(ko(k))}</b>${lang==='ko'?'':other(k)}</button>`).join('');
+  renderResult();
+}
+let helpOpen=false, helpExit=null;
+function exitData(){ if(!from) return null; for (const l of (fromLine?[fromLine]:ST[from].l)) if (EXITS[l+'|'+from]) return EXITS[l+'|'+from]; return null; }
+// ---- 내 위치로 역 찾기 (브라우저 위치: 지하에선 와이파이·기지국 기반이라 후보로만 보여줌) ----
+let geo = {s:'idle', list:[], acc:0};
+function distM(a,b,c,d){const R=6371000,r=Math.PI/180,x=(c-a)*r,y=(d-b)*r*Math.cos((a+c)/2*r);return R*Math.sqrt(x*x+y*y)}
+function fmtDist(m){return m<1000?`${Math.max(10,Math.round(m/10)*10)} m`:`${(m/1000).toFixed(1)} km`}
+function geoHtml(){
+  let h=`<button type="button" class="geo" id="geoBtn"${geo.s==='wait'?' disabled':''}>📍 ${esc(t(geo.s==='wait'?'geoWait':'geoBtn'))}</button>`;
+  if (geo.s==='ok'){
+    if (!geo.list.length) h+=`<p>${esc(t('geoNone'))}</p>`;
+    else {
+      h+=`<p class="geoh">${esc(t('geoNear'))}</p><div class="geol">`+geo.list.map(([k,d])=>`<button type="button" class="geoc" data-geo="${esc(k)}"><span class="dots">${ST[k].l.map(dot).join('')}</span><span class="gn"><b>${esc(ko(k))}</b><span class="go">${lang==='ko'?'':other(k)}</span></span><span class="gd">${fmtDist(d)}</span></button>`).join('')+`</div>`;
+      if (geo.acc>300) h+=`<p class="tip">${esc(t('geoAcc'))}</p>`;
+    }
+  } else if (geo.s==='deny') h+=`<p>${esc(t('geoDeny'))}</p>`;
+  else if (geo.s==='fail') h+=`<p>${esc(t('geoFail'))}</p>`;
+  return h;
+}
+function geoFind(){
+  if (!navigator.geolocation){ geo={s:'fail',list:[],acc:0}; return renderHelp(); }
+  geo={s:'wait',list:[],acc:0}; renderHelp();
+  navigator.geolocation.getCurrentPosition(p=>{
+    const {latitude:la, longitude:lo, accuracy:ac} = p.coords;
+    const list = Object.entries(ST).filter(([k,s])=>s.ge).map(([k,s])=>[k,distM(la,lo,s.ge[0],s.ge[1])]).sort((a,b)=>a[1]-b[1]).filter(([k,d])=>d<5000).slice(0,3);
+    geo={s:'ok',list,acc:ac||0}; renderHelp();
+  }, e=>{ geo={s:e.code===1?'deny':'fail',list:[],acc:0}; renderHelp(); }, {enableHighAccuracy:true, timeout:12000, maximumAge:30000});
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('#geoBtn,[data-geo]'); if(!b) return;
+  if (b.id==='geoBtn') return geoFind();
+  from=b.dataset.geo; fromLine=null; point=null; helpOpen=false; geo={s:'idle',list:[],acc:0}; go('to');
+});
+function renderHelp(){
+  const box=document.getElementById(from?'help':'help2'), other=document.getElementById(from?'help2':'help');
+  other.hidden=true; box.hidden=!helpOpen; if(!helpOpen){box.innerHTML='';return}
+  let h=`<h3>${esc(t('qtitle'))}</h3>`;
+  if (!from){ box.innerHTML=h+geoHtml(); return; }
+  const D=exitData(), endNames=g=>g.end.map(k=>ko(k)+' 방면').join(' · '), endGloss=g=>g.end.map(nm).join(' · ');
+  if (D){
+    const all=D.flatMap(g=>g.ex).sort((a,b)=>a-b);
+    h+=`<p>${esc(t('qexit'))}</p><div class="exits">${all.map(n=>`<button type="button" data-x="${n}" aria-pressed="${helpExit===n}">${n}</button>`).join('')}</div>`;
+    const g=D.find(g=>g.ex.includes(helpExit));
+    if (g){
+      h+=`<div class="endres">${esc(t('qend')(g.ex.join('·'),''))}<b>${esc(endNames(g))}</b>${lang==='ko'?'':esc(t('qendb')(endGloss(g)))}</div>`;
+      for (const o of D.filter(x=>x!==g)) h+=`<p>${esc(t('qother')(o.ex.join('·'),endNames(o)))}</p>`;
+    }
+  } else h+=`<p>${esc(t('qnodata'))}</p>`;
+  box.innerHTML=h+`<p class="tip">${esc(t('qtip'))}</p>`;
+}
+function signBlock(pre, ko, small, arrow){
+  return `<div class="sign">${arrow?`<span class="arrow">${arrow}</span>`:''}<div>${pre?`<span class="pre">${esc(pre)}</span>`:''}<div class="big">${esc(ko)}</div>${small?`<div class="sm">${esc(small)}</div>`:''}</div></div>`;
+}
+// 도착 안내방송(영어 방송 기준). 출처: 서울교통공사 차내 방송 문안 "This stop is OO. The doors are on your left/right. You can transfer to Line number X."
+function enSpoken(k){ return (ST[k]?.en || rd(k)).replace(/Univ\./g,'University').replace(/Int'l/g,'International').replace(/Nat.l/g,'National'); }
+function doorSide(g){
+  const pf = ((ST[g.to]||{}).pf||{})[g.l];
+  if (!pf || pf === 'X') return null;
+  const rightHand = !LEFT.has(g.l);
+  return (pf === 'I') === rightHand ? 'L' : 'R';
+}
+function annBlock(g, nx){
+  const d = doorSide(g), xfer = nx && nx.l !== g.l;
+  let lines;
+  if (lang === 'ko') {
+    lines = [`이번 역은 ${ko(g.to)}, ${ko(g.to)}역입니다.`];
+    if (d) lines.push(`내리실 문은 ${d==='L'?'왼쪽':'오른쪽'}입니다.`);
+    if (xfer) lines.push(`${lineKoRo(nx.l)} 갈아타시기 바랍니다.`);
+  } else {
+    lines = [`This stop is ${enSpoken(g.to)}.`];
+    if (d) lines.push(`The doors are on your ${d==='L'?'left':'right'}.`);
+    if (xfer) lines.push(LNX[nx.l] ? `You can transfer to the ${LNX[nx.l].en.replace(/ \(AREX\)/,'')}.` : `You can transfer to Line number ${parseInt(nx.l)}.`);
+  }
+  let h = `<div class="ann"><span class="pre">${esc(t('ann'))}</span>`;
+  h += lines.map((s,i)=>`<div class="${i===0?'big2 an1':'an2'}">${esc(s)}</div>`).join('');
+  h += `</div>`;
+  const ex = [];
+  if (lang !== 'en' && lang !== 'ko') {
+    ex.push(t('annStop')(nm(g.to)));
+    if (d) ex.push(t(d==='L'?'doorL':'doorR'));
+  }
+  if (t('annNative')) ex.push(t('annNative')(nm(g.to)));
+  if (ex.length) h += `<ul class="annx">${ex.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`;
+  return h;
+}
+function prevOf(g){
+  const e = (ED[g.l]||[]).find(x=>x[1]===g.from && x[2]===g.dir0 && x[0]!==g.next);
+  return e ? e[0] : null;
+}
+function diagram(g, side, nx){
+  const col = getComputedStyle(document.documentElement).getPropertyValue(LC[g.l]).trim();
+  const prev = prevOf(g), s = g.sts, last = s.length-1;
+  // rows top→bottom. 생략은 2개 역 이상 숨길 때만(4정거장 이상 남을 때), 그 외엔 역을 그대로 이어 붙임
+  const rows = [];
+  if (last > 4) { rows.push({k:s[last], kind:'dest'}); rows.push({kind:'gap', n:last-3}); rows.push({k:s[2], kind:'stop'}); }
+  else for (let i=last; i>=2; i--) rows.push({k:s[i], kind: i===last?'dest':'stop'});
+  rows.push({k:s[1], kind: last===1?'nextdest':'next'});
+  rows.push({k:s[0], kind:'cur'});
+  if (prev) rows.push({k:prev, kind:'prev'});
+  const RH = 64, W = 340, X = 46, TOP = nx ? 46 : 0, H = rows.length*RH + 16 + TOP;
+  const yOf = i => 8 + TOP + i*RH + RH/2;
+  const ci = rows.findIndex(r=>r.kind==='cur'), ni = ci-1;
+  let o = `<svg class="map" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(ko(s[0]))} → ${esc(ko(s[1]))}">`;
+  o += `<line x1="${X}" y1="${yOf(0)}" x2="${X}" y2="${yOf(rows.length-1)+(prev?RH/2:0)}" stroke="${col}" stroke-width="10" stroke-linecap="round"/>`;
+  rows.forEach((r,i)=>{
+    const y = yOf(i);
+    if (r.kind==='gap'){ o += `<rect x="${X-8}" y="${y-14}" width="16" height="28" fill="var(--card)"/><text x="${X}" y="${y+6}" text-anchor="middle" class="m-gap">⋮</text><text x="${X+26}" y="${y+5}" class="m-sm">${esc(t('more')(r.n))}</text>`; return; }
+    const big = r.kind==='cur'||r.kind==='next'||r.kind==='nextdest';
+    const faded = r.kind==='prev';
+    o += `<circle cx="${X}" cy="${y}" r="${r.kind==='cur'?13:9}" fill="#fff" stroke="${r.kind==='cur'?'#14171c':col}" stroke-width="${r.kind==='cur'?6:4}"/>`;
+    o += `<text x="${X+28}" y="${y+(big?4:3)}" class="${big?'m-big':'m-mid'}${faded?' m-fade':''}"${ko(r.k).length>6?' style="font-size:'+(big?18:15)+'px"':''}>${esc(ko(r.k))}</text>`;
+    o += `<text x="${X+28}" y="${y+(big?22:19)}" class="m-sm${faded?' m-fade':''}">${esc(sub(r.k))}</text>`;
+    const isD = r.kind==='dest'||r.kind==='nextdest';
+    if (isD && nx){
+      const same = nx.l===g.l, nc = getComputedStyle(document.documentElement).getPropertyValue(LC[nx.l]).trim();
+      const lab = same ? t('xtrain') : '환승'+(lang==='ko'?'':' · '+t('xtag'))+'  →';
+      o += `<rect x="${X+24}" y="8" width="${W-X-32}" height="36" rx="10" fill="#fff" stroke="#14171c" stroke-width="2.5"/><text x="${X+38}" y="32" class="m-x">${esc(lab)}</text>`;
+      if (!same) o += `<circle cx="${W-86}" cy="26" r="11" fill="${nc}" stroke="#fff" stroke-width="2"/><text x="${W-86}" y="30" text-anchor="middle" class="m-xn">${lineMark(nx.l)}</text><text x="${W-70}" y="31" class="m-x">${esc(lineName(nx.l))}</text>`;
+    } else {
+      const tag = r.kind==='cur'? t('here2') : isD ? t('dest2') : '';
+      if (tag) o += `<text x="${W-8}" y="${y+4}" text-anchor="end" class="m-tag${r.kind==='cur'?'':' m-red'}">${esc(tag)}</text>`;
+    }
+  });
+  // red arrow current → next
+  const y1 = yOf(ci)-18, y2 = yOf(ni)+16;
+  o += `<line x1="${X-28}" y1="${y1}" x2="${X-28}" y2="${y2+10}" stroke="#e5262b" stroke-width="7" stroke-linecap="round"/><path d="M${X-40} ${y2+14} L${X-28} ${y2-6} L${X-16} ${y2+14} Z" fill="#e5262b"/>`;
+  if (side) o += `<text x="${W-8}" y="${yOf(ni)+6}" text-anchor="end" class="m-side">${side}</text>`;
+  return o + `</svg>`;
+}
+function go(v){view=v;render();window.scrollTo(0,0)}
+// 역명판 화살표 방향: 승강장 형식 × 통행 방향으로 계산
+// 우측통행(2~8호선): 상대식 → 오른쪽(→), 섬식 → 왼쪽(←). 좌측통행(1호선)은 반대. 복합·기타는 모름(null)
+function arrowSide(g){
+  const pf = ((ST[g.from]||{}).pf||{})[g.l];
+  if (!pf || pf === 'X') return null;
+  const rightHand = !LEFT.has(g.l);
+  return (pf === 'S') === rightHand ? 'R' : 'L';
+}
+// 스크린도어 위 역명 표지 재현: [← 다음역] [현재역] [이전역(흐리게)], 오른쪽이면 좌우 반전
+function psdSign(g){
+  const col = getComputedStyle(document.documentElement).getPropertyValue(LC[g.l]).trim();
+  const W = 340, SH = 100, H = SH + 132, prev = prevOf(g), side = arrowSide(g) || 'L', R = side === 'R';
+  const units = s => [...s].reduce((a,c)=>a+(c.charCodeAt(0)<256?0.56:1),0);
+  const fit = (s, base, max) => Math.min(base, Math.floor(max / Math.max(1, units(s))));
+  const txt = (x, y, s, cls, fs, max, anchor) => {
+    const squeeze = units(s)*fs > max ? ` textLength="${max}" lengthAdjust="spacingAndGlyphs"` : '';
+    return `<text x="${x}" y="${y}"${anchor?` text-anchor="${anchor}"`:''} class="${cls}" style="font-size:${fs}px"${squeeze}>${esc(s)}</text>`;
+  };
+  const cur = ko(g.from), nx = ko(g.next), pv = prev ? ko(prev) : '';
+  const fN = fit(nx, 24, 84), fC = fit(cur, 26, 108), fP = fit(pv, 16, 70);
+  // 좌표: 다음역 칸(nx0), 현재역 중심(cx), 이전역 중심(px)
+  const nb = R ? W-134 : 6, cx = R ? 147 : 193, px = R ? 44 : 296;
+  let o = `<svg class="psd" viewBox="0 0 ${W} ${H}" role="img" aria-label="${R ? esc(cur)+' → '+esc(nx) : esc(nx)+' ← '+esc(cur)}">`;
+  o += `<rect x="1" y="1" width="${W-2}" height="${SH}" rx="6" fill="#eceef1" stroke="#c5cad1"/>`;
+  o += `<rect x="1" y="${SH-9}" width="${W-2}" height="7" fill="${col}"/>`;
+  o += `<rect x="${nb}" y="7" width="128" height="${SH-22}" rx="9" fill="#fff" stroke="#e5262b" stroke-width="3"/>`;
+  if (R) {
+    o += txt(nb+92, 47, nx, 'p-nx', fN, 84, 'end');
+    o += txt(nb+92, 66, sub(g.next), 'p-sm', 11, 86, 'end');
+    o += `<text x="${nb+98}" y="47" class="p-arw">→</text>`;
+  } else {
+    o += `<text x="13" y="47" class="p-arw">←</text>`;
+    o += txt(42, 47, nx, 'p-nx', fN, 84);
+    o += txt(42, 66, sub(g.next), 'p-sm', 11, 86);
+  }
+  o += txt(cx, 47, cur, 'p-cur', fC, 108, 'middle');
+  o += txt(cx, 66, sub(g.from), 'p-sm', 11, 108, 'middle');
+  if (pv) { o += txt(px, 47, pv, 'p-pv', fP, 70, 'middle'); o += txt(px, 66, sub(prev), 'p-sm p-fd', 10, 70, 'middle'); }
+  // 스크린도어: 양옆 고정 패널 + 가운데 미닫이 문 2짝(유리, 가운데 틈, 노란 주의 띠) + 바닥 점자블록
+  const dy = SH, DH = 132, gl = '#cfe3ea', fr = '#b9c0c8';
+  o += `<rect x="1" y="${dy}" width="${W-2}" height="${DH}" fill="#e4e7eb"/>`;
+  // 고정 패널 (양옆)
+  for (const x of [8, W-70]) o += `<rect x="${x}" y="${dy+8}" width="62" height="${DH-26}" rx="3" fill="${gl}" stroke="${fr}" stroke-width="3"/><rect x="${x+8}" y="${dy+60}" width="46" height="4" fill="#e5262b" opacity=".75"/>`;
+  // 문틀
+  o += `<rect x="76" y="${dy+4}" width="${W-152}" height="${DH-18}" fill="#d3d8de"/>`;
+  // 미닫이 문 2짝
+  const dw = (W-152-12)/2;
+  for (const [k,x] of [[0,82],[1,82+dw+2]]) {
+    o += `<rect x="${x}" y="${dy+8}" width="${dw-2}" height="${DH-26}" rx="3" fill="#f2f4f6" stroke="${fr}" stroke-width="2"/>`;
+    o += `<rect x="${x+7}" y="${dy+15}" width="${dw-16}" height="${DH-58}" rx="4" fill="${gl}" stroke="#9fb3bd" stroke-width="1.5"/>`;
+    o += `<path d="M${x+14} ${dy+22} l18 0 l-30 34" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/>`;
+    o += `<rect x="${x+7}" y="${dy+DH-40}" width="${dw-16}" height="12" rx="2" fill="#ffcd00"/><text x="${x+dw/2-1}" y="${dy+DH-30.5}" text-anchor="middle" class="p-warn">⚠</text>`;
+  }
+  o += `<rect x="${W/2-1}" y="${dy+8}" width="2" height="${DH-26}" fill="#8a949e"/>`;
+  // 문 위 점등 표시
+  o += `<rect x="${W/2-16}" y="${dy+1}" width="32" height="5" rx="2.5" fill="#f39a1e"/>`;
+  // 바닥 점자블록
+  o += `<rect x="1" y="${dy+DH-12}" width="${W-2}" height="12" fill="#c9ccd1"/><rect x="82" y="${dy+DH-10}" width="${W-164}" height="8" fill="#ffcd00" opacity=".9"/>`;
+  return o + `</svg>` + (arrowSide(g) ? '' : `<p class="tip" style="margin-top:6px">${esc(t('psdx'))}</p>`);
+}
+function renderResult(scroll){
+  const box=document.getElementById('res');
+  if (!from || !dest){ box.innerHTML=''; return; }
+  if (dest===from){ box.innerHTML=`<p class="err">${esc(t('same'))}</p>`; return; }
+  const p = route(from, fromLine, dest);
+  if (!p){ box.innerHTML=`<p class="err">${esc(t('none'))}</p>`; return; }
+  const L = legs(p), total = L.reduce((s,x)=>s+x.n,0);
+  let h = `<button type="button" class="ghost back" id="back">← ${esc(t('back'))}</button><div class="sum"><h2>${esc(ko(from))} → ${esc(ko(dest))}</h2><span>${esc(t('stops')(total))} · ${esc(t('transfers')(L.length-1))}</span></div>`;
+  L.forEach((g,i)=>{
+    const side = (i===0 && point && POINTS[point]) ? (POINTS[point].left===g.dir?'←':POINTS[point].right===g.dir?'→':'') : '';
+    const last = i===L.length-1;
+    h += `<article class="leg"><div class="leghd" style="background:var(${LC[g.l]})">${dot(g.l)}<span>${esc(t('board')(g.l))} · ${esc(ko(g.from))} → ${esc(ko(g.to))}</span></div><ol class="steps">`;
+    h += `<li><p class="say">${esc(t('s1'))}</p>${diagram(g, side, L[i+1])}</li>`;
+    h += `<li><p class="say">${esc(t('s2').replace('←', arrowSide(g)==='R'?'→':arrowSide(g)==='L'?'←':'← / →'))}</p>${psdSign(g)}`;
+    if (i===0) h += `<div class="live" id="live" hidden></div>`;
+    if (EXP[g.l] && !EXP[g.l].includes(g.to)) h += `<p class="warn">${esc(t(g.l==='공항철도'?'arexNo':'exp9'))}</p>`;
+    if (g.branch) h += `<p class="warn">${esc(t('branch')(towardKo(g.branch).replace(/\s*방면$/,'')))}</p>`;
+    h += `</li><li><p class="say">${esc(t('s3')(g.n))}</p>${annBlock(g, last ? null : L[i+1])}`;
+    h += last ? `<p class="say" style="margin-top:10px">✓ ${esc(t('arrive'))}</p>` : `<p class="say" style="margin-top:10px"><b>${esc(L[i+1].l===g.l?t('xsame')(g.l):t('xfer')(L[i+1].l))}</b></p>`;
+    h += `</li></ol></article>`;
+  });
+  box.innerHTML = h;
+  liveLeg = L[0]; liveLoad();
+}
+
+document.getElementById('splash').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;lang=b.dataset.l;try{localStorage.setItem('wtk-lang',lang)}catch(x){}document.getElementById('splash').remove();document.documentElement.style.overflow='';document.body.style.overflow='';go(from?'to':'from')});
+document.getElementById('langs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;lang=b.dataset.l;try{localStorage.setItem('wtk-lang',lang)}catch(x){}render()});
+document.getElementById('help').addEventListener('click',e=>{const b=e.target.closest('button[data-x]');if(b){helpExit=+b.dataset.x;renderHelp()}});
+document.getElementById('qPick').addEventListener('click',()=>{helpOpen=!helpOpen;document.getElementById('qPick').setAttribute('aria-expanded',helpOpen);renderHelp()});
+document.getElementById('here').addEventListener('click',e=>{if(e.target.id==='qHere'){helpOpen=!helpOpen;e.target.setAttribute('aria-expanded',helpOpen);renderHelp();return}if(e.target.id==='chg'){view='from';helpOpen=false;helpExit=null;from=null;fromLine=null;point=null;dest=null;history.replaceState(null,'',location.pathname+location.search);render()}});
+document.getElementById('res').addEventListener('click',e=>{if(e.target.closest('#back')){dest=null;go('to')}});
+document.getElementById('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b){dest=b.dataset.k;go('guide')}});
+bindSearch(document.getElementById('qTo'),document.getElementById('sTo'),k=>{dest=k;go('guide')});
+bindSearch(document.getElementById('qFrom'),document.getElementById('sFrom'),k=>{from=k;fromLine=null;point=null;helpOpen=false;go('to')});
+addEventListener('hashchange',()=>{if(!/^#qr-/.test(location.hash))return;helpExit=null;dest=null;parseHash();go(from?'to':'from')});
+parseHash();
+document.documentElement.style.overflow='hidden';document.body.style.overflow='hidden';
+render();
+}
+</script>
+</body>
+</html>
