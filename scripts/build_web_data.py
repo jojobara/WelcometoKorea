@@ -189,6 +189,11 @@ d9 = pd.read_csv(f'{RAW}/depth9.csv', encoding='cp949')
 for r in d9.itertuples():
     k = norm(r.정거장명)
     if k in st: st[k].setdefault('pf', {})['9호선'] = 'I' if str(r.형식).startswith('섬식') else 'S' if str(r.형식).startswith('상대식') else 'X'
+# 나머지 노선(코레일·민자 등)은 나무위키 승강장 구조에서 뽑은 참고값으로 빈 곳만 채움 (공식 자료가 있으면 그쪽 우선, 현장 확인 전)
+nf = f'{RAW}/namu_pf.csv'
+if os.path.exists(nf):
+    for r in pd.read_csv(nf, encoding='utf-8-sig').itertuples():
+        if r.역 in st and r.호선 in st[r.역]['l']: st[r.역].setdefault('pf', {}).setdefault(r.호선, r.코드)
 # ---- 역 좌표 (내 위치로 찾기): 전국도시철도역사정보 표준데이터의 역위도·역경도 ----
 LINEPAT = {'1호선': ('1호선', '경부', '경인', '경원', '장항'), '3호선': ('3호선', '일산'), '4호선': ('4호선', '안산과천', '과천', '안산', '진접'), '공항철도': ('인천국제공항',), '경의중앙선': ('경의', '중앙', '경원'), '신분당선': ('신분당',), '수인분당선': ('분당선', '수인선'), '경춘선': ('경춘',), '우이신설선': ('우이신설',), '신림선': ('신림',), '서해선': ('서해',), '경강선': ('경강',), 'GTX-A': ('GTX',)}
 geo_rows = {}

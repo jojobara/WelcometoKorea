@@ -226,6 +226,9 @@ const LNX = {'공항철도':{en:'Airport Railroad (AREX)',ja:'空港鉄道',zh:'
   '경강선':{en:'Gyeonggang Line',ja:'京江線',zh:'京江线',zht:'京江線',ko:'경강선'},'GTX-A':{en:'GTX-A',ja:'GTX-A',zh:'GTX-A',zht:'GTX-A',ko:'GTX-A'}};
 const LCODE = {'공항철도':'A','경의중앙선':'K','신분당선':'S','수인분당선':'B','경춘선':'C','우이신설선':'U','신림선':'L','서해선':'W','경강선':'G','GTX-A':'X'};                 // 노선 동그라미·QR 주소용 기호
 const LEFT = new Set(['1호선','경의중앙선','공항철도','수인분당선','경춘선','경강선','서해선']);          // 좌측통행 노선
+// 4호선은 남태령~선바위 사이에서 우측→좌측통행으로 바뀜(과천·안산선 구간은 좌측통행)
+const LEFT4 = new Set(['선바위','경마공원','대공원','과천','정부과천청사','인덕원','평촌','범계','금정','산본','수리산','대야미','반월','상록수','한대앞','중앙','고잔','초지','안산','신길온천','정왕','오이도']);
+const rightHandAt = (l, k) => !LEFT.has(l) && !(l === '4호선' && LEFT4.has(k));
 function lineName(l){return LNX[l] ? LNX[l][lang] : LN[lang](parseInt(l))}
 function lineMark(l){return LCODE[l] || String(parseInt(l))}
 function lineKoRo(l){const n=lineName(l); const c=n.charCodeAt(n.length-1)-0xAC00; return n+((c>=0&&c%28&&c%28!==8)?'으로':'로')}
@@ -451,7 +454,7 @@ function enSpoken(k){ return (ST[k]?.en || rd(k)).replace(/Univ\./g,'University'
 function doorSide(g){
   const pf = ((ST[g.to]||{}).pf||{})[g.l];
   if (!pf || pf === 'X') return null;
-  const rightHand = !LEFT.has(g.l);
+  const rightHand = rightHandAt(g.l, g.to);
   return (pf === 'I') === rightHand ? 'L' : 'R';
 }
 function annBlock(g, nx){
@@ -528,7 +531,7 @@ function go(v){view=v;render();window.scrollTo(0,0)}
 function arrowSide(g){
   const pf = ((ST[g.from]||{}).pf||{})[g.l];
   if (!pf || pf === 'X') return null;
-  const rightHand = !LEFT.has(g.l);
+  const rightHand = rightHandAt(g.l, g.from);
   return (pf === 'S') === rightHand ? 'R' : 'L';
 }
 // 스크린도어 위 역명 표지 재현: [← 다음역] [현재역] [이전역(흐리게)], 오른쪽이면 좌우 반전
