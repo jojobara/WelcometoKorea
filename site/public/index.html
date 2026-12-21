@@ -348,9 +348,15 @@ function parseHash(){
 }
 
 // ---- search ----
-const keyOf = s => s.toLowerCase().replace(/[\s·.'()-]/g,'');
+// 검색 키: 소문자·기호 제거 + 히라가나→가타카나(こん→コン)·반각 가타카나→전각(NFKC)·장음/중점 무시
+const keyOf = s => s.normalize('NFKC').toLowerCase().replace(/[\u3041-\u3096]/g, c => String.fromCharCode(c.charCodeAt(0) + 0x60)).replace(/[\s·・.'()ー-]/g,'');
 const IDX = Object.entries(ST).filter(([k,s])=>s.l.length).map(([k,s])=>({k, hay:[s.ko,ko(k),s.en,s.ja,s.jn||'',s.zh,s.zt||'',s.rd].map(keyOf)}));
-function find(q){ q=keyOf(q); if(!q) return []; const a=[],b=[]; for(const x of IDX){ if(x.hay.some(h=>h.startsWith(q)))a.push(x.k); else if(x.hay.some(h=>h.includes(q)))b.push(x.k)} return a.concat(b).slice(0,6); }
+// 순위: 정확히 일치 → 앞부분 일치(짧은 이름 먼저: 잠실 > 잠실나루) → 중간 포함
+function find(q){ q=keyOf(q); if(!q) return []; const r=[];
+  for(const x of IDX){ let s=null;
+    for(const h of x.hay){ const v = h===q ? 0 : h.startsWith(q) ? 1 + h.length/1000 : h.includes(q) ? 2 + h.length/1000 : null; if(v!==null && (s===null||v<s)) s=v; }
+    if(s!==null) r.push([s,x.k]); }
+  return r.sort((a,b)=>a[0]-b[0]).slice(0,6).map(x=>x[1]); }
 function sugHTML(list){return list.map(k=>`<li><button type="button" data-k="${esc(k)}"><span class="k">${esc(ko(k))}</span><span class="o">${other(k)}</span><span class="dots">${ST[k].l.map(dot).join('')}</span></button></li>`).join('')}
 function bindSearch(inp, ul, pick){
   inp.addEventListener('input',()=>{ul.innerHTML=sugHTML(find(inp.value))});
