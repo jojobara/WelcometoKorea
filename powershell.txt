@@ -1,7 +1,7 @@
 cd C:\Vibecoding\WelcometoKorea
 git add .
-git commit -m "Credit link to repo"
+git status
+git commit -m "update"
 git push
-
 cd site
 npx wrangler pages deploy
