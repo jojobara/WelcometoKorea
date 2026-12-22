@@ -15,3 +15,5 @@ data/raw/
 
 # 개인 메모
 powershell.txt
+# 비공개 시범 (성수역 QR)
+station-guide/seongsu/
