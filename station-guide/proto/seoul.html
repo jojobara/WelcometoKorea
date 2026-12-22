@@ -5,141 +5,338 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Seoul Station guide (prototype)</title>
 <style>
-:root{--bg:#f6f7f9;--card:#fff;--ink:#14171c;--mute:#5b6270;--line:#dde1e7;--accent:#f5b700;--l1:#0052A4;--l4:#00A5DE;--la:#0090D2;--lk:#77C4A3;--lx:#9A6292}
-@media(prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#181b21;--ink:#eef0f3;--mute:#9aa2b1;--line:#2a2f38}}
+:root{--bg:#f6f7f9;--card:#fff;--ink:#14171c;--mute:#5b6270;--line:#dde1e7;--accent:#f5b700;--sel:#1f6feb;--l1:#0052A4;--l4:#00A5DE;--la:#0090D2;--lk:#77C4A3;--lx:#9A6292;--gate:#e5262b}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#181b21;--ink:#eef0f3;--mute:#9aa2b1;--line:#2a2f38;--sel:#58a6ff}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI","Noto Sans KR",sans-serif}
 .wrap{max-width:560px;margin:0 auto;padding:16px 16px 48px}
 .proto{font-size:12px;color:var(--mute);border:1px dashed var(--line);border-radius:8px;padding:6px 10px;margin-bottom:14px}
 h1{font-size:30px;margin:0;line-height:1.15}h1 small{display:block;font-size:15px;color:var(--mute);font-weight:500}
-.dots{display:flex;gap:6px;margin:10px 0 4px}.dot{min-width:28px;height:28px;padding:0 6px;border-radius:14px;color:#fff;font-weight:800;font-size:14px;display:inline-flex;align-items:center;justify-content:center}
-.lead{color:var(--mute);margin:6px 0 18px}
-h2{font-size:20px;margin:26px 0 10px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 14px 12px;margin-bottom:12px}
-.card h3{margin:0 0 2px;font-size:18px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.card .ko{font-size:14px;color:var(--mute);font-weight:500}
-.meta{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 8px}.pill{font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px;background:color-mix(in srgb,var(--accent) 22%,transparent)}
-ol{margin:6px 0 0;padding-left:22px}li{margin:4px 0}
-.sign{display:inline-block;background:#1f3a8a;color:#fff;border-radius:5px;padding:0 6px;font-weight:700;font-size:14px;white-space:nowrap}
+.dots{display:flex;gap:6px;margin:10px 0 2px}.dot{min-width:28px;height:28px;padding:0 6px;border-radius:14px;color:#fff;font-weight:800;font-size:14px;display:inline-flex;align-items:center;justify-content:center}
+.steps{display:flex;gap:6px;margin:16px 0 6px}.steps div{flex:1;text-align:center;font-size:12px;font-weight:700;color:var(--mute);border-bottom:3px solid var(--line);padding-bottom:4px}
+.steps .on{color:var(--ink);border-color:var(--sel)}.steps .done{color:var(--sel);border-color:var(--sel)}
+h2{font-size:22px;margin:14px 0 2px}h2 small{font-size:14px;color:var(--mute);font-weight:500;margin-left:6px}
+.sub{color:var(--mute);font-size:14px;margin:0 0 10px}
+h3{font-size:13px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;margin:18px 0 6px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opt{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;text-align:left;font:inherit;color:inherit;cursor:pointer;display:flex;gap:10px;align-items:center;min-height:56px}
+.opt:hover{border-color:var(--sel)}.opt b{display:block;font-size:15px;line-height:1.25}.opt span.k{display:block;font-size:12px;color:var(--mute)}
+.opt .em{font-size:20px;flex:none}.opt .d{width:26px;height:26px;font-size:12px;min-width:26px}
+.opt.wide{grid-column:1/-1}
+.exits{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.ex{display:flex;align-items:center;justify-content:center;height:38px;background:var(--accent);color:#14171c;border-radius:8px;font-weight:800;border:0;font:inherit;font-weight:800;cursor:pointer}
 .exit{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:22px;padding:0 5px;background:var(--accent);color:#14171c;border-radius:4px;font-weight:800;font-size:13px}
-.note{font-size:13px;color:var(--mute);margin-top:8px}
-table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:7px 4px;text-align:left;vertical-align:top}th{color:var(--mute);font-weight:600}
-.plat{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;text-align:center;font-size:13px;margin-top:8px}.plat div{border:1px solid var(--line);border-radius:8px;padding:6px 4px}.plat b{display:block;font-size:12px;color:var(--mute);font-weight:600}
-.src{font-size:12px;color:var(--mute);margin-top:30px;line-height:1.6}
+.sign{display:inline-block;background:#1f3a8a;color:#fff;border-radius:5px;padding:0 6px;font-weight:700;font-size:14px;white-space:nowrap}
+.chip{display:inline-flex;gap:6px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:14px;margin:0 6px 6px 0}
+.chip button{border:0;background:none;color:var(--sel);font:inherit;font-size:13px;cursor:pointer;padding:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.route{counter-reset:s;list-style:none;padding:0;margin:0}
+.route li{position:relative;padding:0 0 14px 40px}
+.route li:before{counter-increment:s;content:counter(s);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--sel);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:14px}
+.route li:not(:last-child):after{content:"";position:absolute;left:13px;top:30px;bottom:2px;border-left:2px dotted var(--line)}
+.route li.gate:before{background:var(--gate)}
+.route .ko{display:block;font-size:13px;color:var(--mute)}
+.meta{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 10px}.pill{font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px;background:color-mix(in srgb,var(--accent) 22%,transparent)}
+.pill.warn{background:color-mix(in srgb,var(--gate) 16%,transparent)}
+.note{font-size:13px;color:var(--mute);margin:6px 0 0}
+svg.map{width:100%;height:auto;display:block;margin-top:4px}
+.flr{display:flex;gap:10px;margin:0 0 4px}.flr .fb{flex:none;width:40px;text-align:center}
+.fb b{display:block;background:var(--ink);color:var(--card);border-radius:8px;font-size:14px;padding:4px 0}
+.fb i{display:block;font-style:normal;font-size:10px;color:var(--mute);line-height:1.2;margin-top:3px}
+.flr .route{flex:1;padding-top:2px}.flr+.flr{border-top:1px dashed var(--line);padding-top:10px}
+.route li.esc:before{content:"⇅";counter-increment:s}
+.route li.up:before{content:"↑"}.route li.down:before{content:"↓"}
+.route li.arr:before{content:"★";background:var(--gate)}
+.lbl{font:800 11px system-ui,sans-serif;paint-order:stroke;stroke:var(--card);stroke-width:3px}
+.flt{font:800 12px system-ui,sans-serif;fill:var(--mute)}
+.info{font-size:14px}.info p{margin:4px 0}
+.mt{font:600 11px system-ui,sans-serif;fill:var(--mute)}.ml{font:800 12px system-ui,sans-serif}
+.back{border:0;background:none;color:var(--sel);font:inherit;font-size:14px;cursor:pointer;padding:0;margin:4px 0}
+.list{font-size:14px}.list div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:7px 0}.list div:last-child{border:0}
+.list small{color:var(--mute)}
+details{margin-top:22px}summary{cursor:pointer;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}th{color:var(--mute);font-weight:600}
+.src{font-size:12px;color:var(--mute);margin-top:26px;line-height:1.6}
+a{color:var(--sel)}
 </style>
 </head>
 <body><div class="wrap">
-<div class="proto">Prototype · 시범 페이지 (아직 앱에 반영 안 함). Exit areas come from the official station maps; check signs on site.</div>
-
+<div class="proto">Prototype · 시범 페이지 (아직 앱에 반영 안 함). Routes are drawn from official station maps and data; check signs on site.</div>
 <h1>서울역 <small>Seoul Station</small></h1>
 <div class="dots"><span class="dot" style="background:var(--l1)">1</span><span class="dot" style="background:var(--l4)">4</span><span class="dot" style="background:var(--la)">A</span><span class="dot" style="background:var(--lk)">K</span><span class="dot" style="background:var(--lx)">X</span></div>
-<p class="lead">5 lines meet here, and transfers take up to 4½ minutes on foot. Pick where you're going.</p>
+<div class="steps"><div id="s1">1 · Where are you</div><div id="s2">2 · Where to</div><div id="s3">3 · How to get there</div></div>
+<div id="app"></div>
 
-<h2>Going to</h2>
+<details><summary>All exits · 출구 전체</summary>
+<div class="card"><table id="extab"></table></div>
+</details>
 
-<div class="card">
-<h3>KTX &amp; long-distance trains <span class="ko">서울역 (KTX)</span></h3>
-<div class="meta"><span class="pill">Line 1 → Exit 1</span><span class="pill">Line 4 → Exit 14</span></div>
-<ol>
-<li>From the platform, go up to the B1 concourse.</li>
-<li><b>Line 1:</b> take Exit <span class="exit">1</span>. <b>Line 4:</b> take Exit <span class="exit">14</span></li>
-<li>Both lead to the station building (Lotte Mart, Lotte Outlet). Follow <span class="sign">서울역</span> <span class="sign">KTX</span> signs up to the main hall.</li>
-</ol>
+<p class="src">Sources: Seoul Metro station maps for Seoul Station (Lines 1 &amp; 4) · Seoul Metro transfer distances (2025-03) · Korea National Railway “main places by exit” (2026-06-30) · Seoul Metro public toilets (2024-11), lockers (2024-09) and facilities (2025-03) on Seoul Open Data · Seoul Tourism Organization attractions (Visit Seoul, via Seoul Open Data, OA-21050) · Korail integrated station map and AREX station map (floor structure; our schematic is redrawn, not copied) · Lotte Mart store finder and Lotte Outlet store pages (2026-12). Opening hours change; check before you go.</p>
 </div>
+<script>
+(function(){
+// ================= data =================
+// Floors, top to bottom. Names are what people see on signs.
+const FLOORS=['2F','1F','B1','B2','B3','B7'];
+const FI=Object.fromEntries(FLOORS.map((f,i)=>[f,i]));
+const FNAME={'2F':'Hall','1F':'Street','B1':'Concourse','B2':'Platforms','B3':'AREX gates','B7':'AREX'};
+// Nodes: floor, schematic x (0 = west / AREX side, 330 = east / Line 4 side), paid = inside fare gates
+const N={
+ hall:{f:'2F',x:150,en:'Station main hall (KTX)',ko:'서울역 대합실',sh:'Main hall',sign:'KTX'},
+ lotte:{f:'2F',x:192,en:'Lotte Mart (Zettaplex)',ko:'롯데마트 제타플렉스',sh:'Lotte Mart',sign:'롯데마트 LOTTE MART'},
+ outlet:{f:'2F',x:112,en:'Lotte Outlet',ko:'롯데아울렛',sh:'Lotte Outlet',sign:'롯데아울렛'},
+ ktx:{f:'1F',x:150,en:'KTX / train platforms',ko:'KTX·일반열차 타는 곳',sh:'KTX platforms',sign:'타는 곳'},
+ plaza:{f:'1F',x:200,en:'Seoul Station Plaza',ko:'서울역 광장',sh:'Plaza',sign:'서울역 광장'},
+ a2:{f:'2F',x:62,en:'Airport Railroad link',ko:'공항철도 연결통로',sh:'AREX link',sign:'공항철도 AREX'},
+ aB2:{f:'B2',x:40,en:'City Airport Terminal · express train tickets',ko:'도심공항터미널 · 직통열차 표',sh:'City Airport Terminal',sign:'도심공항터미널'},
+ aB3:{f:'B3',x:40,en:'AREX ticket office (all-stop trains)',ko:'공항철도 일반열차 표 사는 곳',sh:'AREX gates',sign:'공항철도'},
+ aB3p:{f:'B3',x:62,en:'inside the AREX gates',ko:'공항철도 개찰구 안',sh:'AREX gates',paid:1},
+ pa:{f:'B7',x:50,en:'Airport Railroad platform',ko:'공항철도 승강장',sh:'AREX platform',sign:'인천공항 Incheon Airport',paid:1},
+ gjc:{f:'2F',x:96,en:'Gyeongui–Jungang Line entrance',ko:'경의중앙선 맞이방',sh:'Gyeongui–Jungang',sign:'경의중앙선'},
+ gjg:{f:'2F',x:96,en:'inside the Gyeongui–Jungang gates',ko:'경의중앙선 개찰구 안',sh:'G–J gates',paid:1},
+ gjp:{f:'1F',x:96,en:'Gyeongui–Jungang platform',ko:'경의중앙선 승강장',sh:'G–J platform',paid:1},
+ c1:{f:'B1',x:232,en:'Line 1 concourse',ko:'1호선 대합실',sh:'Line 1 concourse',sign:'1호선'},
+ g1:{f:'B1',x:250,en:'inside the Line 1 gates',ko:'1호선 개찰구 안',sh:'Line 1 gates',paid:1},
+ p1:{f:'B2',x:242,en:'Line 1 platform',ko:'1호선 승강장',sh:'Line 1',paid:1},
+ c4:{f:'B1',x:298,en:'Line 4 concourse',ko:'4호선 대합실',sh:'Line 4 concourse',sign:'4호선'},
+ g4:{f:'B1',x:312,en:'inside the Line 4 gates',ko:'4호선 개찰구 안',sh:'Line 4 gates',paid:1},
+ p4:{f:'B2',x:305,en:'Line 4 platform',ko:'4호선 승강장',sh:'Line 4',paid:1},
+ xa:{f:'B1',x:180,en:'transfer passage to the Airport Railroad',ko:'공항철도 갈아타는 통로',sh:'AREX passage',sign:'공항철도 갈아타는 곳',paid:1},
+};
+// exits: side, x on the schematic, short description (official list)
+const EXC={'1':'c1','2':'c1','3':'c1','4':'c1','5':'c1','6':'c1','7':'c1','8':'c1','9':'c1','9-1':'c1','10':'c4','11':'c4','12':'c4','13':'c4','14':'c4','15':'w'};
+const EXITS=Object.keys(EXC);
+const EXX={'1':204,'2':214,'3':224,'4':234,'5':244,'6':254,'7':264,'8':226,'9':236,'9-1':218,'10':318,'11':308,'12':328,'13':288,'14':276,'15':24};
+for(const x of EXITS) N['x:'+x]={f:'1F',x:EXX[x],en:`Exit ${x}`,ko:`${x}번 출구`,sh:`Exit ${x}`,exit:x,into:'the street',intoK:'밖으로'};
+N['x:1'].into='the station plaza';N['x:1'].intoK='서울역 광장으로';N['x:14'].into='the station building';N['x:14'].intoK='역사 건물로';
+const EXPL={'1':'Seoul Station building (KTX), Lotte Mart, Lotte Outlet','2':'Old station (Culture Station 284), Seosomun Park, shoe street','3':'Shinhan Bank HQ, Chamber of Commerce','4':'Namdaemun Market, Sungnyemun Gate','5':'Namsan Park direction','6':'Yonsei Building','7':'Toegye-ro direction','8':'Baekbeom Square, Ahn Jung-geun Memorial','9':'Seoul Square, German Embassy','9-1':'Bus Transfer Center','10':'Namsan Sowol Tower, LG building','11':'Gateway Tower, Huam Market','12':'Four Points Josun hotel, Huam Market','13':'K-Grand Hotel','14':'Station building (Lotte Mart, Outlet)','15':'West side (Malli-dong), via the Airport Railroad link'};
+// platform end for each exit (official station maps)
+const END1={'1':'남영 Namyeong','9-1':'남영 Namyeong','9':'남영 Namyeong','8':'middle','2':'middle','7':'middle','6':'시청 City Hall','5':'시청 City Hall','4':'시청 City Hall','3':'시청 City Hall'};
+const END4={'10':'회현 Hoehyeon','11':'middle','14':'middle','12':'숙대입구 Sookmyung','13':'숙대입구 Sookmyung'};
 
-<div class="card">
-<h3>Airport Railroad (AREX) <span class="ko">공항철도</span></h3>
-<div class="meta"><span class="pill">from Line 1: 309 m · ~4 min</span><span class="pill">from Line 4: 224 m · ~3 min</span></div>
-<ol>
-<li>Follow the green dotted line and <span class="sign">공항철도 갈아타는 곳</span> signs.</li>
-<li>The long passage is marked as <span class="exit">15</span> on station maps.</li>
-<li>All-stop trains and the Express (직통) train leave from different platforms. The Express needs its own ticket.</li>
-</ol>
-</div>
+// facilities as their own nodes (host node, metres from it)
+const FAC={
+ wc:[['f:wc1','c1',40,'Toilets — Line 1 concourse, near Exit 2','1호선 대합실 2번 출구 부근','05:00–24:00'],
+     ['f:wc4','c4',30,'Toilets — Line 4 concourse, next to Exit 14','4호선 대합실 14번 출구 옆','05:00–24:00'],
+     ['f:wch','hall',40,'Toilets — main hall (2F), by the building exits','서울역 대합실 2층 화장실'],
+     ['f:wca','aB3',30,'Toilets — AREX B3 level','공항철도 지하3층 화장실']],
+ lock:[['f:lk1','c1',20,'Coin lockers 1–22 — near Exit 1 (Line 1 side)','1호선 1번 출입구 주변'],
+       ['f:lk2','c1',45,'Coin lockers 23–64 — corridor between Exits 2 & 3','2·3번 출입구 복도'],
+       ['f:lk4','c4',25,'Coin lockers 65–90 — near Exits 11 & 14 (Line 4 side)','4호선 11·14번 출입구 주변'],
+       ['f:lko','outlet',40,'Coin lockers — Lotte Outlet 2F (more on 3F and 4F)','롯데아울렛 2층 물품보관함']],
+ fx:[['f:fx4','c4',30,'Currency exchange kiosk — Line 4 side (ask the customer center for the spot)','4호선 역사 환전 키오스크'],
+     ['f:fxo','outlet',40,'Currency exchange — Lotte Outlet 2F','롯데아울렛 2층 환전']],
+ baby:[['f:bb4','c4',30,'Nursing room — Line 4 side','4호선 역사 수유실'],
+       ['f:bbh','hall',40,'Nursing room — main hall 2F, beside the ticket office','대합실 2층 매표소 옆 수유방']],
+};
+for(const [k,list] of Object.entries(FAC)) for(const [id,host,m,en,ko,h] of list) N[id]={f:N[host].f,x:N[host].x+14,en,ko,sh:{wc:'Toilets',lock:'Lockers',fx:'Exchange',baby:'Nursing room'}[k],h,host,m,fac:k};
 
-<div class="card">
-<h3>Gyeongui–Jungang Line <span class="ko">경의중앙선</span></h3>
-<div class="meta"><span class="pill">from Line 1: 164 m · ~2 min</span><span class="pill">from Line 4: 323 m · ~4½ min</span></div>
-<ol>
-<li>Follow <span class="sign">경의중앙선 갈아타는 곳</span>.</li>
-<li>Its platform is in a separate part of the station, so allow extra time from Line 4.</li>
-</ol>
-</div>
+// Edges: [a, b, kind, metres, extra]. kind: w walk · e escalator/stairs between floors · g fare gates · x transfer gate (free)
+// check:1 = drawn from maps/second-hand info, not yet confirmed on site. ok:1 = confirmed on site.
+const E=[
+ ['hall','lotte','w',60,{ok:1}],['hall','outlet','w',50],
+ ['hall','ktx','e',40,{en:'Go down to your train. Check the departure board for the platform number (타는 곳).',ko:'전광판에서 타는 곳 번호를 확인하고 내려가세요.'}],
+ ['hall','plaza','e',40],['plaza','x:1','w',15],['x:1','c1','e',45],
+ ['hall','x:14','e',90,{check:1}],['x:14','c4','e',40],
+ ['hall','a2','w',130],['a2','x:15','e',30],
+ ['a2','aB2','e',80,{en:'Take the long escalators down (past two parking levels) to B2.',ko:'긴 에스컬레이터로 지하 2층까지 내려가세요.'}],
+ ['aB2','aB3','e',25],['aB3','aB3p','g',5],
+ ['aB3p','pa','e',70,{en:'Take the escalators down to the platform on B7 (about 52 m deep). Express trains and all-stop trains use different sides — follow the colour.',ko:'지하 7층 승강장으로 내려가세요. 직통열차와 일반열차 타는 곳이 달라요.'}],
+ ['c1','g1','g',10],['g1','p1','e',30],['c4','g4','g',10],['g4','p4','e',30],
+ ['g1','g4','w',99,{en:'Follow <span class="sign">4호선 갈아타는 곳</span> through the passage (about 160 m platform to platform).',ko:'4호선 갈아타는 곳 표지판을 따라가세요.',enR:'Follow <span class="sign">1호선 갈아타는 곳</span> through the passage (about 160 m platform to platform).',koR:'1호선 갈아타는 곳 표지판을 따라가세요.'}],
+ ['g4','xa','w',100,{check:1}],
+ ['xa','aB3p','x',40,{check:1,signF:'공항철도',signR:'1·4호선 갈아타는 곳'}],
+ ['hall','gjc','w',90,{check:1}],['gjc','gjg','g',5],['gjg','gjp','e',20],
+ ['g1','gjg','x',130,{check:1,signF:'경의중앙선 갈아타는 곳',signR:'1호선 갈아타는 곳'}],
+];
+for(const x of EXITS){ if(x==='1'||x==='14'||x==='15') continue; E.push([EXC[x],'x:'+x,'e',55]); }
+for(const [id,n] of Object.entries(N)) if(n.host) E.push([n.host,id,'w',n.m]);
 
-<div class="card">
-<h3>Line 1 ⇄ Line 4 <span class="ko">1호선 · 4호선 환승</span></h3>
-<div class="meta"><span class="pill">159 m · ~2 min</span></div>
-<ol>
-<li>Follow <span class="sign">1호선 갈아타는 곳</span> or <span class="sign">4호선 갈아타는 곳</span> (green dotted line on maps).</li>
-<li>From Line 4, the transfer stairs are at the <b>회현 (Hoehyeon)</b> end of the platform.</li>
-</ol>
-</div>
+const ADJ={}; for(const [a,b,k,m,o] of E){ (ADJ[a]=ADJ[a]||[]).push({to:b,k,m,o:o||{},fwd:1}); (ADJ[b]=ADJ[b]||[]).push({to:a,k,m,o:o||{},fwd:0}); }
+const cost=(a,e)=>e.m+(e.k==='g'?150:e.k==='x'?60:0)+(N[e.to].f!==N[a].f?25:0);
+function dijkstra(src){
+ const d={[src]:0},prev={},done=new Set();
+ while(true){ let u=null,best=1e9; for(const k in d) if(!done.has(k)&&d[k]<best){best=d[k];u=k;} if(u===null) break; done.add(u);
+  for(const e of ADJ[u]||[]){ const nd=d[u]+cost(u,e); if(nd<(d[e.to]??1e9)){d[e.to]=nd;prev[e.to]={u,e};} } }
+ return {d,prev};
+}
+function pathTo(src,dst){ const {prev}=dijkstra(src); if(src===dst) return []; if(!prev[dst]) return null; const out=[]; let v=dst; while(v!==src){ const p=prev[v]; out.unshift({a:p.u,b:v,e:p.e}); v=p.u; } return out; }
 
-<div class="card">
-<h3>Namdaemun Market · Sungnyemun Gate <span class="ko">남대문시장 · 숭례문</span></h3>
-<div class="meta"><span class="pill">Exit 4 (Line 1 side)</span></div>
-<ol>
-<li>Exits 1–9 are on the <b>Line 1</b> concourse. From Line 4, walk over via the Line 1 transfer first.</li>
-<li>On the Line 1 platform, use the stairs toward <b>시청 (City Hall)</b>, then Exit <span class="exit">4</span>.</li>
-</ol>
-</div>
+const SIGHTS=[
+ {id:'s7017',en:'Seoullo 7017 (sky garden)',ko:'서울로7017',x:'7',m:148,h:'24 h'},
+ {id:'s284',en:'Culture Station Seoul 284',ko:'문화역서울284 (옛 서울역)',x:'1',m:76,h:'Tue–Sun 10:00–18:00'},
+ {id:'ssn',en:'Sungnyemun Gate (Namdaemun)',ko:'숭례문',x:'4',m:258,h:'Tue–Sun 09:00–18:00'},
+ {id:'sroof',en:'Rooftop Garden (The Roof)',ko:'옥상정원',x:'1',m:300,h:'24 h',alt:'Also reachable from Lotte Mart: go up to its 4F (outdoor parking) and walk out to the garden, which links to Seoullo 7017.'},
+ {id:'smc',en:'Seoullo Media Canvas',ko:'서울로 미디어캔버스',x:'15',m:388,h:'18:00–23:00'},
+ {id:'smal',en:'Malli-dong · Gaemi Supermarket',ko:'만리동 · 개미슈퍼',x:'15',m:326,h:'Shop: weekdays 09:00–01:00'},
+ {id:'ssohn',en:'Sohn Kee-chung Culture Library',ko:'손기정문화도서관',x:'15',m:720,h:'09:00–22:00'},
+ {id:'sbb',en:'Baekbeom Square Park',ko:'백범광장공원',x:'10',m:679,h:'24 h',alt:'Closer: Hoehyeon (Line 4, 1 stop) Exit 4, 512 m'},
+ {id:'snd',en:'Namdaemun Market',ko:'남대문시장',x:'4',alt:'Closer: Hoehyeon (Line 4, 1 stop) Exit 5 — the market\'s tourist info center is 80 m away'},
+ {id:'sahn',en:'Ahn Jung-geun Memorial',ko:'안중근의사기념관',x:'8',alt:'Also: Hoehyeon (Line 4) Exit 3, 689 m'},
+ {id:'syak',en:'Yakhyeon Church · Seosomun Shrine',ko:'약현성당 · 서소문성지',x:'2',alt:'Visit Seoul lists Chungjeongno (Lines 2/5) Exit 4, ~450 m'},
+];
+const LUG=[
+ {id:'lzim',en:'ZIMCARRY Seoul Station',ko:'짐캐리 서울역점',x:'3',m:32,h:'08:00–21:50'},
+ {id:'lq',en:'LuggageQ Seoul Station',ko:'러기지큐 서울역점',x:'15',m:304,h:'24 h'},
+ {id:'ldot',en:'LuggageDot Storage Seoul Station',ko:'러기지닷 서울역점',x:'12',m:287,h:'24 h'},
+];
+const SHOP={
+ lotte:{tags:['10:00–24:00','Closed 2nd & 4th Wed'],info:'<p><b>Lotte Mart</b> — groceries and K-food on 2F (with a "Must-Haves of Korea" corner), toys, wine and gift shops on 3F. Instant tax refund at the checkout (bring your passport). Lockers by the entrance; EMS shipping. Its 4F leads out to the Rooftop Garden and Seoullo 7017.</p>'},
+ outlet:{tags:['About 10:30–21:00'],info:'<p><b>Lotte Outlet</b> — 2F: Olive Young, Zara, Nike, Adidas, New Balance. Tax refund desk on 4F. Lockers on 2F–4F, currency exchange on 2F.</p>'},
+};
+const HERE=[
+ {id:'p1',d:'1',c:'--l1',en:'Line 1 platform',ko:'1호선 승강장'},
+ {id:'p4',d:'4',c:'--l4',en:'Line 4 platform',ko:'4호선 승강장'},
+ {id:'pa',d:'A',c:'--la',en:'Airport Railroad (AREX)',ko:'공항철도 승강장'},
+ {id:'gjp',d:'K',c:'--lk',en:'Gyeongui–Jungang Line',ko:'경의중앙선 승강장'},
+ {id:'ktx',em:'🚄',en:'Just off a KTX / train',ko:'KTX·기차에서 내림'},
+ {id:'hall',em:'🏛️',en:'Station main hall',ko:'서울역 대합실 (2층)'},
+ {id:'lotte',em:'🛒',en:'Lotte Mart',ko:'롯데마트',wide:1},
+];
+const TO=[
+ {g:'Trains · 열차',items:[
+  {id:'ktx',em:'🚄',en:'KTX / long-distance trains',ko:'KTX · 기차 타는 곳'},
+  {id:'pa',d:'A',c:'--la',en:'Airport Railroad',ko:'공항철도 (인천공항)'},
+  {id:'aB2',em:'🛫',en:'City Airport Terminal',ko:'도심공항터미널 (직통열차)'},
+  {id:'p1',d:'1',c:'--l1',en:'Line 1',ko:'1호선'},
+  {id:'p4',d:'4',c:'--l4',en:'Line 4',ko:'4호선'},
+  {id:'gjp',d:'K',c:'--lk',en:'Gyeongui–Jungang',ko:'경의중앙선'},
+  {id:'x:9-1',em:'🚌',en:'Bus Transfer Center',ko:'버스환승센터',wide:1}]},
+ {g:'Shopping · 쇼핑',items:[
+  {id:'lotte',em:'🛒',en:'Lotte Mart',ko:'롯데마트 (K-food·tax refund)'},
+  {id:'outlet',em:'🛍️',en:'Lotte Outlet',ko:'롯데아울렛'}]},
+ {g:'In the station (outside the gates) · 역 안 시설',items:[
+  {id:'wc',em:'🚻',en:'Toilets',ko:'화장실'},
+  {id:'lock',em:'🧳',en:'Coin lockers',ko:'물품보관함'},
+  {id:'fx',em:'💱',en:'Currency exchange',ko:'환전'},
+  {id:'baby',em:'🍼',en:'Nursing room',ko:'수유실'}]},
+ {g:'Nearby sights · 주변 관광지',items:SIGHTS.map(s=>({id:'s:'+s.id,em:'📍',en:s.en,ko:s.ko}))},
+ {g:'Luggage storage · 짐 보관 (private)',items:LUG.map(s=>({id:'l:'+s.id,em:'🧳',en:s.en,ko:s.ko}))},
+];
 
-<div class="card">
-<h3>Culture Station Seoul 284 (old station building) <span class="ko">문화역서울284 · 서소문공원</span></h3>
-<div class="meta"><span class="pill">Exit 2</span></div>
-<ol><li>Line 1 concourse, Exit <span class="exit">2</span> (middle of the Line 1 platform).</li></ol>
-</div>
+// ================= steps =================
+const S=(en,ko,o={})=>Object.assign({en,ko},o);
+const sg=n=>n.sign?` — follow <span class="sign">${n.sign}</span>`:'';
+const ex=x=>`<span class="exit">${x}</span>`;
+function stepFor(a,b,e,goalExit){
+ const A=N[a],B=N[b],o=e.o, up=FI[B.f]<FI[A.f], dn=FI[B.f]>FI[A.f];
+ const fl={check:o.check,ok:o.ok};
+ if(o.en&&e.fwd) return S(o.en,o.ko,{...fl,cls:up?'up':dn?'down':''});
+ if(o.enR&&!e.fwd) return S(o.enR,o.koR,{...fl,cls:up?'up':dn?'down':''});
+ if(e.k==='g'){ const inn=B.paid&&!A.paid; return S(inn?'Tap your card at the fare gates to go in.':'Tap your card at the fare gates to go out.',inn?'개찰구에서 카드를 찍고 들어가세요.':'개찰구에서 카드를 찍고 나가세요.',{gate:1}); }
+ if(e.k==='x'){ const xs=e.fwd?o.signF:o.signR; return S(`Walk about ${e.m} m${xs?` — follow <span class="sign">${xs}</span>`:' following the transfer signs'}${up?`, going up to <b>${B.f}</b>`:dn?`, going down to <b>${B.f}</b>`:''}, and tap your card at the <b>transfer gate</b> (the transfer is free).`,`환승 게이트에서 카드를 찍으세요 (무료 환승).`,{gate:1,...fl,cls:up?'up':dn?'down':''}); }
+ if(A.exit&&!B.exit&&dn) return S(`Go in at Exit ${ex(A.exit)} and down to ${B.f} — the ${B.en}.`,`${A.exit}번 출구로 들어가 ${B.ko}(으)로 내려가세요.`,{...fl,cls:'down'});
+ if(B.exit&&!A.exit&&up) return S(`Go up the stairs or escalator of Exit ${ex(B.exit)} to ${B.into}.`,`${B.exit}번 출구 계단·에스컬레이터로 ${B.intoK} 올라가세요.`,{...fl,cls:'up'});
+ if(B.exit) return S(`Exit ${ex(B.exit)} is right there.`,`${B.exit}번 출구가 바로 있어요.`,fl);
+ if((a==='p1'||a==='p4')&&up){ const end=(a==='p1'?END1:END4)[goalExit]; const where=!end?'':end==='middle'?' using the stairs in the <b>middle</b> of the platform':` using the stairs at the <b>${end}</b> end`;
+  return S(`Go up from the platform to ${B.f}${where}.`,`승강장에서 ${B.f}로 올라가세요.`,{...fl,cls:'up'}); }
+ if(up||dn) return S(`Take the escalator <b>${up?'up':'down'}</b> to <b>${B.f}</b> — ${B.en}${sg(B)}.`,`에스컬레이터로 ${B.f} ${B.ko}(으)로 ${up?'올라가':'내려가'}세요.`,{...fl,cls:up?'up':'down'});
+ if(B.paid&&A.paid&&/^inside/.test(B.en)) return S(`Keep walking (still inside the gates) to the ${B.sh.replace(' gates','')} side.`,`개찰구 안에서 ${B.ko.replace(' 개찰구 안','')} 쪽으로 계속 가세요.`,fl);
+ if(B.fac) return S(`Walk about ${e.m} m.`,`약 ${e.m} m 걸어가세요. (${B.ko})`,fl);
+ return S(`Walk to the ${B.en}${sg(B)}.`,`${B.ko}(으)로 가세요.`,fl);
+}
+function buildSteps(path,goalExit){
+ const blocks=[];
+ for(const p of path){ const f=N[p.a].f; let bl=blocks[blocks.length-1]; if(!bl||bl.f!==f){bl={f,steps:[]};blocks.push(bl);} bl.steps.push(stepFor(p.a,p.b,p.e,goalExit)); }
+ return blocks;
+}
+function nearest(src,ids){ const {d}=dijkstra(src); return ids.filter(i=>d[i]!=null).sort((a,b)=>d[a]-d[b])[0]; }
+function route(from,to){
+ const r={tags:[],extra:'',info:''}; let goal=to, after=null;
+ if(FAC[to]){ goal=nearest(from,FAC[to].map(f=>f[0])); const n=N[goal]; if(n.h) r.tags.push(n.h); r.tags.push('Outside the gates');
+  const others=FAC[to].map(f=>f[0]).filter(i=>i!==goal); r.extra='Also: '+others.map(i=>N[i].en).join(' · '); }
+ if(to.startsWith('s:')||to.startsWith('l:')){ const s=SIGHTS.find(v=>'s:'+v.id===to)||LUG.find(v=>'l:'+v.id===to); goal='x:'+s.x;
+  after=S(`Outside Exit ${ex(s.x)}, walk${s.m?` about ${s.m} m`:''} to <b>${s.en}</b>.`,`${s.x}번 출구에서 ${s.m?s.m+' m ':''}걸어가세요.`);
+  if(s.m) r.tags.push(`${s.m} m from Exit ${s.x}`); if(s.h) r.tags.push(s.h); if(s.alt) r.extra=s.alt; }
+ if(SHOP[to]){ r.tags.push(...SHOP[to].tags); r.info=SHOP[to].info; }
+ const path=pathTo(from,goal);
+ r.goal=goal; r.path=path||[];
+ const ge=N[goal]&&N[goal].exit;
+ r.blocks=path?buildSteps(path,ge):[];
+ if(path&&!path.length) r.blocks=[{f:N[from].f,steps:[S(`You're already here: ${N[from].en}.`,`이미 ${N[from].ko}이에요.`)]}];
+ const last={f:N[goal].f,steps:[]};
+ if(after) last.steps.push(after);
+ last.steps.push(S(`You've arrived: <b>${N[goal].fac?N[goal].en:to.startsWith('s:')||to.startsWith('l:')?nameOf(to):N[goal].en}</b>.`,'도착',{cls:'arr'}));
+ if(path&&path.length){ const lb=r.blocks[r.blocks.length-1]; if(lb.f===last.f) lb.steps.push(...last.steps); else r.blocks.push(last); }
+ const m=r.path.reduce((a,p)=>a+p.e.m,0), fc=r.path.filter(p=>N[p.a].f!==N[p.b].f).length;
+ if(m) r.tags.unshift(`≈ ${m} m · ${Math.max(1,Math.round(m/70+fc*0.5))} min`);
+ if(r.path.some(p=>p.e.k==='g'||p.e.k==='x')) r.tags.push('Fare gates on the way');
+ if(r.path.some(p=>p.e.o.check)) r.tags.push('Part of this route is not checked on site yet');
+ return r;
+}
 
-<div class="card">
-<h3>Namsan · Baekbeom Square · Ahn Jung-geun Memorial <span class="ko">남산 방면</span></h3>
-<div class="meta"><span class="pill">Exit 8</span><span class="pill">Exit 5 (Namsan Park direction)</span></div>
-<ol><li>Line 1 concourse. Exit <span class="exit">8</span> for Baekbeom Square and the Ahn Jung-geun Memorial; Exit <span class="exit">5</span> toward Namsan Park.</li></ol>
-</div>
+// ================= stacked-floor schematic =================
+const BH=44, TOP=6, X=x=>52+x*0.84;
+const Y=f=>TOP+FI[f]*BH+BH/2;
+function mapSVG(from,r){
+ const used=new Set([N[from].f,...r.path.flatMap(p=>[N[p.a].f,N[p.b].f])]);
+ let o=`<svg class="map" viewBox="0 0 340 ${TOP+FLOORS.length*BH+4}" role="img" aria-label="Cut-away of Seoul Station floors with your route">`;
+ FLOORS.forEach((f,i)=>{ const y=TOP+i*BH, on=used.has(f);
+  o+=`<polygon points="${50},${y+6} ${336},${y+6} ${326},${y+BH-6} ${40},${y+BH-6}" fill="${on?'color-mix(in srgb,var(--sel) 10%,var(--card))':'var(--bg)'}" stroke="${on?'var(--sel)':'var(--line)'}" stroke-width="${on?1.5:1}"/>`;
+  o+=`<text x="4" y="${y+BH/2+2}" class="flt" style="fill:${on?'var(--ink)':'var(--mute)'}">${f}</text><text x="4" y="${y+BH/2+13}" style="font:600 8px system-ui;fill:var(--mute)">${FNAME[f]}</text>`; });
+ // line strips for orientation
+ o+=`<rect x="${X(226)}" y="${Y('B2')-3}" width="${X(258)-X(226)}" height="6" rx="3" fill="var(--l1)" opacity=".7"/><rect x="${X(290)}" y="${Y('B2')-3}" width="${X(320)-X(290)}" height="6" rx="3" fill="var(--l4)" opacity=".7"/><rect x="${X(30)}" y="${Y('B7')-3}" width="${X(80)-X(30)}" height="6" rx="3" fill="var(--la)" opacity=".7"/><rect x="${X(84)}" y="${Y('1F')+7}" width="${X(108)-X(84)}" height="5" rx="2.5" fill="var(--lk)" opacity=".7"/><rect x="${X(128)}" y="${Y('1F')+7}" width="${X(172)-X(128)}" height="5" rx="2.5" fill="#888" opacity=".6"/>`;
+ const nodes=[from,...r.path.map(p=>p.b)];
+ const pts=nodes.map(n=>[X(N[n].x),Y(N[n].f)]);
+ if(pts.length>1){ let d=`M${pts[0][0]},${pts[0][1]}`; for(let i=1;i<pts.length;i++){ const [x0,y0]=pts[i-1],[x1,y1]=pts[i]; d+= y0===y1?` L${x1},${y1}`:` L${x1},${y1}`; }
+  o+=`<path d="${d}" fill="none" stroke="var(--sel)" stroke-width="3.5" stroke-dasharray="6 4" stroke-linecap="round" stroke-linejoin="round"/>`; }
+ // labels: only nodes worth naming (skip gate-only nodes), avoid overlaps
+ const placed=[];
+ nodes.forEach((n,i)=>{ const [x,y]=pts[i]; const isEnd=i===0||i===nodes.length-1;
+  o+=`<circle cx="${x}" cy="${y}" r="${isEnd?6:3.5}" fill="${i===0?'var(--sel)':i===nodes.length-1?'var(--gate)':'var(--sel)'}" stroke="var(--card)" stroke-width="1.5"/>`;
+  if(N[n].paid&&!isEnd&&/gates/.test(N[n].sh)) return;
+  let ly=y-8, anchor=x>290?'end':x<80?'start':'middle';
+  if(placed.some(p=>p.f===N[n].f&&Math.abs(p.x-x)<60&&p.ly===ly)) ly=y+15;
+  if(placed.some(p=>p.f===N[n].f&&Math.abs(p.x-x)<60&&p.ly===ly)) return;
+  placed.push({f:N[n].f,x,ly});
+  o+=`<text x="${x}" y="${ly}" text-anchor="${anchor}" class="lbl" fill="${isEnd?'var(--ink)':'var(--mute)'}">${N[n].sh}</text>`; });
+ return o+`</svg><p class="note">Side view of the floors, not to scale: west (Airport Railroad) on the left, Line 4 on the right. ● start · ● end.</p>`;
+}
 
-<div class="card">
-<h3>Bus Transfer Center <span class="ko">서울역 버스환승센터</span></h3>
-<div class="meta"><span class="pill">Exit 9-1</span></div>
-<ol><li>Line 1 concourse, Exit <span class="exit">9-1</span> (Namyeong end of the Line 1 platform).</li></ol>
-</div>
-
-<div class="card">
-<h3>Hotels behind the station <span class="ko">동자동 · 후암동</span></h3>
-<div class="meta"><span class="pill">Exit 12 · Exit 13 (Line 4 side)</span></div>
-<ol><li>Line 4 concourse, stairs at the <b>숙대입구 (Sookmyung Women's Univ.)</b> end. Exit <span class="exit">12</span>: Four Points by Sheraton Josun, Huam Market. Exit <span class="exit">13</span>: K-Grand Hotel.</li></ol>
-</div>
-
-<h2>On the platform: which end?</h2>
-<div class="card">
-<h3>Line 1 platform <span class="ko">1호선 승강장 (B2)</span></h3>
-<div class="plat"><div><b>← 남영 end</b>Exits 1, 9-1, 9<br>Line 4 · AREX</div><div><b>Middle</b>Exits 8, 2, 7</div><div><b>시청 end →</b>Exits 6, 5, 4, 3</div></div>
-</div>
-<div class="card">
-<h3>Line 4 platform <span class="ko">4호선 승강장 (B2)</span></h3>
-<div class="plat"><div><b>← 회현 end</b>Line 1 · AREX<br>Exit 10</div><div><b>Middle</b>Exits 11, 14</div><div><b>숙대입구 end →</b>Exits 12, 13</div></div>
-<p class="note">Exits 1–9 are reached through the Line 1 concourse (“1호선 대합실 이용” on the map).</p>
-</div>
-
-<h2>All exits</h2>
-<div class="card">
-<table>
-<tr><th>Exit</th><th>Concourse</th><th>Main places (official list)</th></tr>
-<tr><td><span class="exit">1</span></td><td>Line 1</td><td>Seoul Station (KTX), Lotte Mart, Lotte Outlet</td></tr>
-<tr><td><span class="exit">2</span></td><td>Line 1</td><td>Old Seoul Station (Culture Station 284), Seosomun Park, Yeomcheongyo shoe street</td></tr>
-<tr><td><span class="exit">3</span></td><td>Line 1</td><td>Shinhan Bank HQ, Seoul Chamber of Commerce</td></tr>
-<tr><td><span class="exit">4</span></td><td>Line 1</td><td>Namdaemun Market, Sungnyemun Gate</td></tr>
-<tr><td><span class="exit">5</span></td><td>Line 1</td><td>Namsan Park direction</td></tr>
-<tr><td><span class="exit">6</span></td><td>Line 1</td><td>Yonsei Building</td></tr>
-<tr><td><span class="exit">7</span></td><td>Line 1</td><td>Toegye-ro direction</td></tr>
-<tr><td><span class="exit">8</span></td><td>Line 1</td><td>Baekbeom Square, Ahn Jung-geun Memorial</td></tr>
-<tr><td><span class="exit">9</span></td><td>Line 1</td><td>Seoul Square, German Embassy</td></tr>
-<tr><td><span class="exit">9-1</span></td><td>Line 1</td><td>Seoul Station Bus Transfer Center</td></tr>
-<tr><td><span class="exit">10</span></td><td>Line 4</td><td>Namsan Sowol Tower, LG Seoul Station Bldg</td></tr>
-<tr><td><span class="exit">11</span></td><td>Line 4</td><td>Gateway Tower, Huam Market</td></tr>
-<tr><td><span class="exit">12</span></td><td>Line 4</td><td>Four Points by Sheraton Josun, Huam Market</td></tr>
-<tr><td><span class="exit">13</span></td><td>Line 4</td><td>K-Grand Hotel</td></tr>
-<tr><td><span class="exit">14</span></td><td>Line 4</td><td>Station building (Lotte Mart, Lotte Outlet)</td></tr>
-<tr><td><span class="exit">15</span></td><td>—</td><td>Passage to the Airport Railroad</td></tr>
-</table>
-</div>
-
-<p class="src">Sources: Seoul Metro station maps for Seoul Station (Lines 1 &amp; 4) · Seoul Metro transfer distances (2025-03, walking speed 1.2 m/s) · Korea National Railway “Seoul Metro main places by exit” (2026-06-30). Platform-end exit areas are read from the maps and should be checked on site.</p>
-</div></body></html>
+// ================= UI =================
+let from=null,to=null;
+const app=document.getElementById('app');
+function nameOf(id){ if(id.startsWith('x:')) return `Exit ${id.slice(2)}`; for(const g of TO) for(const i of g.items) if(i.id===id) return i.en; const h=HERE.find(h=>h.id===id); return h?h.en:(N[id]?N[id].en:id); }
+function opt(i){ const ic=i.d?`<span class="dot d" style="background:var(${i.c})">${i.d}</span>`:`<span class="em">${i.em}</span>`; return `<button class="opt${i.wide?' wide':''}" data-v="${i.id}">${ic}<span><b>${i.en}</b><span class="k">${i.ko}</span></span></button>`; }
+function render(){
+ const step=!from?1:!to?2:3;
+ ['s1','s2','s3'].forEach((s,i)=>{document.getElementById(s).className=i+1<step?'done':i+1===step?'on':''});
+ let h='';
+ if(step===1){
+  h+=`<h2>Where are you now?<small>지금 어디예요?</small></h2><p class="sub">Inside the station, or at an exit outside.</p>`;
+  h+=`<h3>Inside · 역 안</h3><div class="grid">${HERE.map(opt).join('')}</div>`;
+  h+=`<h3>At an exit outside · 출구 밖 (look for the yellow number)</h3><div class="exits">${EXITS.map(x=>`<button class="ex" data-v="x:${x}">${x}</button>`).join('')}</div>`;
+ } else if(step===2){
+  h+=`<div class="chip">From: <b>${nameOf(from)}</b> <button data-a="f">change</button></div>`;
+  h+=`<h2>Where to?<small>어디로 가요?</small></h2>`;
+  for(const g of TO){ const items=g.items.filter(i=>i.id!==from); h+=`<h3>${g.g}</h3><div class="grid">${items.map(opt).join('')}</div>`; }
+  h+=`<h3>An exit · 출구 번호로</h3><div class="exits">${EXITS.map(x=>`<button class="ex" data-v="x:${x}">${x}</button>`).join('')}</div>`;
+  h+=`<h3>Station info · 역 시설 한눈에</h3><div class="card list">
+   <div><span>🚻 Toilets</span><small>All outside the gates · Line 1 near Exit 2 · Line 4 by Exit 14 · main hall 2F · AREX B3</small></div>
+   <div><span>🧳 Coin lockers</span><small>Exit 1 · Exits 2–3 corridor · Exits 11/14 · Lotte Outlet</small></div>
+   <div><span>💱 Exchange · 🍼 Nursing room</span><small>Line 4 side · Outlet 2F · main hall 2F</small></div>
+   <div><span>🛒 Lotte Mart</span><small>Off the main hall (2F) · 10:00–24:00 · closed 2nd &amp; 4th Wed</small></div></div>`;
+ } else {
+  const r=route(from,to);
+  h+=`<div class="chip">From: <b>${nameOf(from)}</b> <button data-a="f">change</button></div><div class="chip">To: <b>${nameOf(to)}</b> <button data-a="t">change</button></div>`;
+  h+=`<h2>How to get there<small>길 안내</small></h2>`;
+  h+=`<div class="meta">${r.tags.map(t=>`<span class="pill${/not checked|gates/.test(t)?' warn':''}">${t}</span>`).join('')}</div>`;
+  h+=`<div class="card">${mapSVG(from,r)}</div>`;
+  h+=`<div class="card">${r.blocks.map(b=>`<div class="flr"><div class="fb"><b>${b.f}</b><i>${FNAME[b.f]}</i></div><ol class="route">${b.steps.map(s=>`<li class="${s.gate?'gate':s.cls||''}">${s.en}${s.check?' <small style="color:var(--mute)">(check on site)</small>':''}<span class="ko">${s.ko}</span></li>`).join('')}</ol></div>`).join('')}${r.extra?`<p class="note">${r.extra}</p>`:''}</div>`;
+  if(r.info) h+=`<div class="card info">${r.info}</div>`;
+  h+=`<p class="note">↑↓ = change floors · 🔴 red = fare gates (tap your card).</p>`;
+ }
+ app.innerHTML=h;
+}
+app.addEventListener('click',e=>{
+ const b=e.target.closest('button'); if(!b) return;
+ if(b.dataset.a==='f'){from=null;to=null;} else if(b.dataset.a==='t'){to=null;}
+ else if(b.dataset.v){ if(!from) from=b.dataset.v; else to=b.dataset.v; }
+ render(); window.scrollTo(0,0);
+});
+document.getElementById('extab').innerHTML=`<tr><th>Exit</th><th>Side</th><th>Main places (official list)</th></tr>`+EXITS.map(x=>`<tr><td><span class="exit">${x}</span></td><td>${EXC[x]==='c1'?'Line 1':EXC[x]==='c4'?'Line 4':'West'}</td><td>${EXPL[x]}</td></tr>`).join('');
+window.__route=route; window.__ids={from:[...HERE.map(h=>h.id),...EXITS.map(x=>'x:'+x)],to:[...TO.flatMap(g=>g.items.map(i=>i.id)),...EXITS.map(x=>'x:'+x)]};
+const q=new URLSearchParams(location.hash.slice(1)); if(q.get('from')) from=q.get('from'); if(q.get('to')) to=q.get('to');
+render();
+})();
+</script>
+</body></html>

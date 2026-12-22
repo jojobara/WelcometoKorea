@@ -1,0 +1,59 @@
+{
+  "_checked": "2026-12-22",
+  "lotte_mart_zettaplex_seoul_station": {
+    "name": {
+      "ko": "롯데마트 제타플렉스 서울역점",
+      "en": "Lotte Mart Zettaplex Seoul Station"
+    },
+    "address": "서울 중구 청파로 426",
+    "phone": "02-390-2500",
+    "hours": "10:00-24:00",
+    "closed": "매월 둘째·넷째 수요일 (2026-12: 12/09, 12/23)",
+    "sources_official": [
+      "company.lottemart.com/shop/shop_search.asp",
+      "english.visitseoul.net/shopping/Lotte-Mart-Seoul-Station_/546"
+    ],
+    "note_conflict": "일부 관광블로그(koreatodo, ivisitkorea)는 '둘째·넷째 일요일'로 잘못 적음 → 공식은 수요일",
+    "floors": {
+      "2F": "그로서리(85%), Must-Haves of Korea K-Food 존(20m), K-뷰티, 계산대, ATM·환전(WOW EXCHANGE), 고객센터",
+      "3F": "보틀벙커(와인, 10:00-22:00, 02-390-2595), 토이저러스, 콜리올리(반려동물), 문화상품관 BOMUL, 롯데하이마트, 무인양품, 다이소(?), 여행가방",
+      "4F-6F": "주차장. 4F 옥외주차장 쪽에서 서울역 옥상정원 → 서울로7017 연결"
+    },
+    "services": {
+      "tax_refund": "즉시환급, 계산대(POS)에서. 여권 필요. 최소 금액 매장 확인 필요(블로그는 3만원 이상)",
+      "lockers": "입구 쪽 물품보관함. 블로그 기준 3시간 무료 후 유료, 3일 지나면 폐기 (공식 미확인)",
+      "big_luggage": "직원에게 맡기면 2시간 무료, 번호표 (블로그 기준, 공식 미확인)",
+      "ems": "EMS 국제배송",
+      "other": "다국어 안내판, 유모차 대여, 무료 박스"
+    },
+    "access": {
+      "line1_4": "1번 출구(서울역광장) → 에스컬레이터로 한 층 위 → 오른쪽 → 직진 (Visit Seoul: 1번 출구 58m)",
+      "plaza": "광장에서 계단/에스컬레이터로 올라가 오른쪽, 파이브가이즈(커넥트플레이스, 옛 민자역사) 지나 정문",
+      "exits_csv": "공식 출구 데이터: 1호선 1번, 4호선 14번에 롯데마트",
+      "unconfirmed": "AREX(15번 출구 쪽)에서 실내 경로, 마트 입구 층·방향, 물품보관함 위치·요금",
+      "ktx_2f_hall": "KTX 2층 대합실에서 실내로 바로 연결됨 (사용자 직접 방문 확인, 2026-12-22)"
+    },
+    "foreigner_stats": "외국인 매출 비중 2025년 약 40% (MTN 2026-02). 인기 1위 오리온 비쵸비"
+  },
+  "lotte_outlet_seoul_station": {
+    "address": "서울 용산구 한강대로 405",
+    "hours": "10:30-20:00 기본, 연장 20:30/21:00 (2026-12-22 기준 21:00)",
+    "phone": "1577-0001 / 02-6965-2500",
+    "floors": {
+      "2F": "스포츠·영패션·잡화 (올리브영, 자라, 나이키, 뉴발란스, 아디다스, 쌤소나이트, 노스페이스) — 서울역 대합실과 바로 연결",
+      "3F": "여성·남성·구두·해외패션",
+      "4F": "스포츠·아웃도어",
+      "P": "주차장 6F-2F"
+    },
+    "facilities": {
+      "Tax Refund": "4F 02-6965-2516",
+      "물품보관함": "2F×2, 3F, 4F×2",
+      "환전": "2F",
+      "ATM": "3F",
+      "분실물": "2F 02-6965-2600",
+      "상품권 키오스크": "3F"
+    },
+    "access_official": "1/4호선 1번 출구(서울역광장) → 1번 출구 에스컬레이터 / 공항철도 4번 출구(?)",
+    "source": "lotteshopping.com/store/floor?cstrCd=0343, /store/convenience?cstrCd=0343 (쇼핑맵 2F 하단에 '서울역 대합실' 화살표)"
+  }
+}

@@ -274,7 +274,7 @@ function legs(path){
 
 // ---- 실시간 도착 (Cloudflare Pages 함수 /api/arrivals 를 통해서만; 아티팩트·파일 미리보기에선 꺼짐) ----
 const LIVE_API = (/^https?:$/.test(location.protocol) && !/claude|anthropic/.test(location.hostname)) ? '/api/arrivals' : null;
-const API_NAME = {'당고개':'불암산','총신대입구':'총신대입구(이수)','쌍용':'쌍용(나사렛대)','공릉':'공릉(서울산업대입구)','천호':'천호(풍납토성)','몽촌토성':'몽촌토성(평화의문)','남한산성입구':'남한산성입구(성남법원, 검찰청)','응암':'응암순환(상선)','대모산입구':'대모산'};
+const API_NAME = {"대흥":"대흥(서강대앞)","증산":"증산(명지대앞)","월드컵경기장":"월드컵경기장(성산)","어린이대공원":"어린이대공원(세종대)","몽촌토성":"몽촌토성(평화의문)","총신대입구":"총신대입구(이수)","천호":"천호(풍납토성)","광나루":"광나루(장신대)","신정":"신정(은행정)","응암":"응암순환(상선)","당고개":"불암산","오목교":"오목교(목동운동장앞)","굽은다리":"굽은다리(강동구민회관앞)","안암":"안암(고대병원앞)","월곡":"월곡(동덕여대)","공릉":"공릉(서울산업대입구)","군자":"군자(능동)","숭실대입구":"숭실대입구(살피재)","상도":"상도(중앙대앞)","남한산성입구":"남한산성입구(성남법원,검찰청)","양평(경의중앙)":"양평","쌍용":"쌍용(나사렛대)","아차산":"아차산(어린이대공원후문)","새절":"새절(신사)","상월곡":"상월곡(한국과학기술연구원)","화랑대":"화랑대(서울여대입구)","자양":"뚝섬유원지","이수":"총신대입구(이수)"};   // 실시간 API가 쓰는 역명 (2026-12-22 전 역 조회로 확인)
 const LINE_ID = {'1009':'9호선','1063':'경의중앙선','1065':'공항철도','1077':'신분당선','1075':'수인분당선','1067':'경춘선','1092':'우이신설선','1094':'신림선','1093':'서해선','1081':'경강선','1032':'GTX-A','1001':'1호선','1002':'2호선','1003':'3호선','1004':'4호선','1005':'5호선','1006':'6호선','1007':'7호선','1008':'8호선'};
 const bare = s => (s||'').replace(/\(.*?\)/g,'').replace(/역$/,'').trim();
 const stKey = n => { n = bare(n); if (ST[n]) return n; const k = Object.keys(ST).find(k => bare(k)===n || bare(API_NAME[k])===n); return k || null; };
@@ -309,7 +309,7 @@ function liveDraw(){
   if (!box || !g) return;
   if (!liveData || !liveData.list){ box.hidden = true; return; }
   const nextName = bare(g.next);
-  const mine = liveData.list.filter(a => LINE_ID[a.id] === g.l && (bare((a.nm.split('-')[1]||'').replace(/방면\s*$/,'')) === nextName || bare(API_NAME[g.next]) === bare((a.nm.split('-')[1]||'').replace(/방면\s*$/,''))));
+  const mine = liveData.list.filter(a => LINE_ID[a.id] === g.l && (bare((a.nm.split('-')[1]||'').replace(/방면\s*(\(.*\))?\s*$/,'')) === nextName || bare(API_NAME[g.next]) === bare((a.nm.split('-')[1]||'').replace(/방면\s*(\(.*\))?\s*$/,''))));
   let h = `<div class="livehd">${esc(t('liveH'))}</div>`;
   if (!mine.length) h += `<div class="liverow mute">${esc(t('liveNone'))}</div>`;
   for (const a of mine.slice(0,2)){
