@@ -249,14 +249,23 @@ const BRANCHY = new Set(['1호선','5호선','경의중앙선','경춘선']);
 const MERGE = {'1호선':[['하행(서울역 쪽)','하행(인천)'],['하행(서울역 쪽)','하행(신창)'],['하행(서울역 쪽)','하행(광명)'],['하행(서울역 쪽)','하행(서동탄)'],['하행(신창)','하행(광명)'],['하행(신창)','하행(서동탄)']],'경춘선':[['상행','상행(광운대)']],'경의중앙선':[['하행(용문)','하행(서울역)']],'5호선':[['하행','하행(하남)'],['하행','하행(마천)']],'6호선':[['응암순환','하행'],['상행','응암순환']]};
 const adj = {};
 for (const [l, es] of Object.entries(ED)) for (const [a,b,dir,tow] of es) (adj[l+'|'+a] ||= []).push({to:l+'|'+b, l, a, b, dir, tow, w:2});
-for (const [k, s] of Object.entries(ST)) if (s.l.length > 1) for (const x of s.l) for (const y of s.l) if (x!==y) (adj[x+'|'+k] ||= []).push({to:y+'|'+k, xfer:true, w:10});
+for (const [k, s] of Object.entries(ST)) if (s.l.length > 1) for (const x of s.l) for (const y of s.l) if (x!==y) (adj[x+'|'+k] ||= []).push({to:y+'|'+k, xfer:true, w:20});
+// 환승 1번 = 20분(환승 적은 길 우선). 같은 노선에서 열차만 갈아타는 것은 실제 걸리는 시간(10분)으로만 계산
+const SAME_W = 10;
+const joins = (l, dir0, dir, d) => dir===d || (MERGE[l]||[]).some(([x,y])=>x===dir0&&y===d||x===dir&&y===d);
 function route(from, fromLine, to){
-  const dist = {}, prev = {}, Q = [];
-  for (const l of (fromLine ? [fromLine] : ST[from].l)) { const n=l+'|'+from; dist[n]=0; Q.push(n); }
+  const dist = {}, prev = {}, at = {}, done = new Set(), Q = [];   // 상태 = 노선|역 + 지금 탄 열차의 방향
+  for (const l of (fromLine ? [fromLine] : ST[from].l)) { const n=l+'|'+from; dist[n]=0; at[n]={n}; Q.push(n); }
   while (Q.length){
-    Q.sort((a,b)=>dist[a]-dist[b]); const u = Q.shift();
-    if (u.endsWith('|'+to)) { const p=[]; let c=u; while(prev[c]){p.unshift(prev[c]);c=prev[c].from} return p; }
-    for (const e of adj[u]||[]){ const d=dist[u]+e.w; if(!(e.to in dist)||d<dist[e.to]){dist[e.to]=d;prev[e.to]={...e,from:u};if(!Q.includes(e.to))Q.push(e.to)} }
+    let m=0; for (let i=1;i<Q.length;i++) if (dist[Q[i]]<dist[Q[m]]) m=i;
+    const u = Q.splice(m,1)[0], U = at[u]; done.add(u);
+    if (U.n.endsWith('|'+to)) { const p=[]; let c=u; while(prev[c]){p.unshift(prev[c].e);c=prev[c].u} return p; }
+    for (const e of adj[U.n]||[]){
+      const cont = !e.xfer && U.dir && joins(e.l, U.dir0, U.dir, e.dir);
+      const S = e.xfer ? {n:e.to} : {n:e.to, dir0:cont?U.dir0:e.dir, dir:e.dir};
+      const k = e.xfer ? e.to : `${e.to}|${S.dir0}|${S.dir}`, d = dist[u]+e.w+(!e.xfer && U.dir && !cont ? SAME_W : 0);
+      if (!done.has(k) && (!(k in dist) || d<dist[k])) { if(!(k in dist)) Q.push(k); dist[k]=d; prev[k]={e,u}; at[k]=S; }
+    }
   }
   return null;
 }
@@ -265,7 +274,7 @@ function legs(path){
   for (const e of path){
     if (e.xfer) { out.push({xfer:true}); continue; }
     const L = out[out.length-1];
-    const merge = L && !L.xfer && L.l===e.l && (L.dir===e.dir || (MERGE[e.l]||[]).some(([x,y])=>x===L.dir0&&y===e.dir||x===L.dir&&y===e.dir));
+    const merge = L && !L.xfer && L.l===e.l && joins(e.l, L.dir0, L.dir, e.dir);
     if (merge){ L.to=e.b; L.n++; L.sts.push(e.b); if(L.dir!==e.dir){ if(BRANCHY.has(e.l)) L.branch=e.tow; L.dir=e.dir} }
     else out.push({l:e.l, from:e.a, next:e.b, to:e.b, dir:e.dir, dir0:e.dir, tow:e.tow, n:1, sts:[e.a,e.b]});
   }
@@ -432,7 +441,7 @@ function geoFind(){
   geo={s:'wait',list:[],acc:0}; renderHelp();
   navigator.geolocation.getCurrentPosition(p=>{
     const {latitude:la, longitude:lo, accuracy:ac} = p.coords;
-    const list = Object.entries(ST).filter(([k,s])=>s.ge).map(([k,s])=>[k,distM(la,lo,s.ge[0],s.ge[1])]).sort((a,b)=>a[1]-b[1]).filter(([k,d])=>d<5000).slice(0,3);
+    const list = Object.entries(ST).filter(([k,s])=>s.ge&&s.l.length).map(([k,s])=>[k,distM(la,lo,s.ge[0],s.ge[1])]).sort((a,b)=>a[1]-b[1]).filter(([k,d])=>d<5000).slice(0,3);
     geo={s:'ok',list,acc:ac||0}; renderHelp();
   }, e=>{ geo={s:e.code===1?'deny':'fail',list:[],acc:0}; renderHelp(); }, {enableHighAccuracy:true, timeout:12000, maximumAge:30000});
 }
